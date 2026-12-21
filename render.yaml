@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: obsidian
+    runtime: python
+    plan: free
+    buildCommand: "python --version"
+    startCommand: "python -m obsidian serve --host 0.0.0.0 --port $PORT"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: OBSIDIAN_HOST
+        value: 0.0.0.0
