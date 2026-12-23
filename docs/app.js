@@ -1,5 +1,5 @@
-/* =====================================================================================
-   OBSIDIAN — dashboard client (vanilla JS, no dependencies, no external calls)
+﻿/* =====================================================================================
+   OBSIDIAN â€” dashboard client (vanilla JS, no dependencies, no external calls)
    ===================================================================================== */
 (() => {
   'use strict';
@@ -18,14 +18,14 @@
   const NF_COMPACT = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 
   function fmtCount(n) {
-    if (n === null || n === undefined || Number.isNaN(Number(n))) return '—';
+    if (n === null || n === undefined || Number.isNaN(Number(n))) return 'â€”';
     const v = Number(n);
     if (Math.abs(v) < 1000) return String(Math.round(v));
     return NF_COMPACT.format(v).replace('K', 'K');
   }
 
   function fmtAge(days) {
-    if (days === null || days === undefined) return '—';
+    if (days === null || days === undefined) return 'â€”';
     const d = Number(days);
     if (d < 1) return `${Math.max(1, Math.round(d * 24))}h ago`;
     if (d < 30) return d >= 2 ? `${Math.round(d)}d ago` : '1d ago';
@@ -34,7 +34,7 @@
   }
 
   function fmtDuration(sec) {
-    if (sec === null || sec === undefined) return '—';
+    if (sec === null || sec === undefined) return 'â€”';
     const s = Math.max(0, Math.round(Number(sec)));
     const h = Math.floor(s / 3600);
     const m = Math.floor((s % 3600) / 60);
@@ -50,7 +50,7 @@
 
   function fmtDate(iso, withTime = true) {
     const d = parseDate(iso);
-    if (!d) return '—';
+    if (!d) return 'â€”';
     const opts = { day: '2-digit', month: 'short', year: 'numeric' };
     if (withTime) { opts.hour = '2-digit'; opts.minute = '2-digit'; }
     return d.toLocaleString('en-GB', opts);
@@ -237,7 +237,7 @@
       }
       toast(okMsg);
     } catch (e) {
-      toast('Could not access the clipboard — select and copy manually.');
+      toast('Could not access the clipboard â€” select and copy manually.');
     }
   }
 
@@ -284,7 +284,7 @@
   }
 
   function verdictBadge(code, large = false) {
-    return `<span class="v-badge v-${vClass(code)} ${large ? 'v-lg' : ''}">${esc(code || '—')}</span>`;
+    return `<span class="v-badge v-${vClass(code)} ${large ? 'v-lg' : ''}">${esc(code || 'â€”')}</span>`;
   }
 
   // ------------------------------------------------------------------ engine rail
@@ -405,9 +405,9 @@
         <span class="sweep"></span><span class="blip"></span><span class="blip b2"></span><span class="blip b3"></span>
       </div>
       <div class="hero-inner">
-        <span class="eyebrow">YouTube demand intelligence · zero tokens per scan</span>
+        <span class="eyebrow">YouTube demand intelligence Â· zero tokens per scan</span>
         <h1>Know the demand<br><span class="chrome-text">before you build.</span></h1>
-        <p class="lede">Drop in a video, Short, channel URL or just a name. OBSIDIAN reads live uploads, competitor traction and the structural DNA behind the format — then hands you a <strong>GO / WATCH / NO-GO</strong> call and an original blueprint. No copying. No guesswork.</p>
+        <p class="lede">Drop in a video, Short, channel URL or just a name. OBSIDIAN reads live uploads, competitor traction and the structural DNA behind the format â€” then hands you a <strong>GO / WATCH / NO-GO</strong> call and an original blueprint. No copying. No guesswork.</p>
         <form class="scanner" id="scanForm" autocomplete="off" novalidate>
           <svg class="scanner-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 4.2 12.6l4.1 4.1 1.4-1.4-4.1-4.1A7 7 0 0 0 11 4Zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10Z" fill="currentColor"/></svg>
           <input id="scanInput" name="query" type="text" inputmode="url" spellcheck="false" autocomplete="off"
@@ -426,7 +426,7 @@
           <div><b>45-DAY WINDOW</b><span>Fresh competitor validation</span></div>
           <div><b>TOP 20 RESULTS</b><span>Per concept search scan</span></div>
           <div><b>~5 SECONDS</b><span>Direct public-page parsing</span></div>
-          <div><b>0 TOKENS</b><span>Deterministic analyst — no LLM needed</span></div>
+          <div><b>0 TOKENS</b><span>Deterministic analyst â€” no LLM needed</span></div>
         </div>
       </div>
     </section>`;
@@ -451,10 +451,10 @@
           <span class="eyebrow">Scoring model</span>
           <h2 style="margin:8px 0 14px;font-size:19px;letter-spacing:-0.02em">How the call is made</h2>
           <ul class="method-list">
-            <li><span class="k">Demand</span><span><b>28%</b> channel momentum · <b>27%</b> outlier pace vs peers · <b>30%</b> fresh competitor traction · <b>15%</b> freshness.</span></li>
-            <li><span class="k">Opportunity</span><span><b>40%</b> angle headroom (saturation) · <b>35%</b> production feasibility · <b>25%</b> originality headroom.</span></li>
-            <li><span class="k">Confidence</span><span><b>30%</b> channel sample · <b>25%</b> upload age known · <b>25%</b> competitor sample · <b>20%</b> metric completeness. Capped at 92 — public data is never absolute.</span></li>
-            <li><span class="k">Verdict</span><span><b>GO</b> needs demand ≥ 65, opportunity ≥ 55 and confidence ≥ 50. Strong demand with a saturated or high-budget premise becomes <b>WATCH</b>, not GO.</span></li>
+            <li><span class="k">Demand</span><span><b>28%</b> channel momentum Â· <b>27%</b> outlier pace vs peers Â· <b>30%</b> fresh competitor traction Â· <b>15%</b> freshness.</span></li>
+            <li><span class="k">Opportunity</span><span><b>40%</b> angle headroom (saturation) Â· <b>35%</b> production feasibility Â· <b>25%</b> originality headroom.</span></li>
+            <li><span class="k">Confidence</span><span><b>30%</b> channel sample Â· <b>25%</b> upload age known Â· <b>25%</b> competitor sample Â· <b>20%</b> metric completeness. Capped at 92 â€” public data is never absolute.</span></li>
+            <li><span class="k">Verdict</span><span><b>GO</b> needs demand â‰¥ 65, opportunity â‰¥ 55 and confidence â‰¥ 50. Strong demand with a saturated or high-budget premise becomes <b>WATCH</b>, not GO.</span></li>
           </ul>
           <div class="note-box" style="margin-top:16px"><b>Structure transfer only.</b> OBSIDIAN reverse-engineers pacing, hooks and format mechanics. It never reuses another creator's footage, audio, voice, thumbnail, branding or script.</div>
         </section>
@@ -462,10 +462,10 @@
     </div>`;
 
   const STATIC_HERO_META = `
-          <div><b>GITHUB PAGES</b><span>Permanent public link — any device</span></div>
-          <div><b>CLOUD SCANS</b><span>GitHub Actions · about 1–2 minutes</span></div>
+          <div><b>GITHUB PAGES</b><span>Permanent public link â€” any device</span></div>
+          <div><b>CLOUD SCANS</b><span>GitHub Actions Â· about 1â€“2 minutes</span></div>
           <div><b>45-DAY WINDOW</b><span>Fresh competitor validation</span></div>
-          <div><b>0 TOKENS</b><span>Deterministic analyst — no LLM needed</span></div>`;
+          <div><b>0 TOKENS</b><span>Deterministic analyst â€” no LLM needed</span></div>`;
 
   async function viewCommand(seq, view) {
     setCrumbs('Command Center');
@@ -474,9 +474,9 @@
       const meta = $('#heroMeta');
       if (meta) meta.innerHTML = STATIC_HERO_META;
       const eye = $('.hero .eyebrow', view);
-      if (eye) eye.textContent = 'YouTube demand intelligence · public cloud mirror · zero tokens per scan';
+      if (eye) eye.textContent = 'YouTube demand intelligence Â· public cloud mirror Â· zero tokens per scan';
       const lede = $('.hero .lede', view);
-      if (lede) lede.innerHTML = 'Drop in a video, Short, channel URL or just a name. OBSIDIAN reads live uploads, competitor traction and the structural DNA behind the format — then hands you a <strong>GO / WATCH / NO-GO</strong> call and an original blueprint. This public mirror runs scans on GitHub Actions and publishes every dossier here. No copying. No guesswork.';
+      if (lede) lede.innerHTML = 'Drop in a video, Short, channel URL or just a name. OBSIDIAN reads live uploads, competitor traction and the structural DNA behind the format â€” then hands you a <strong>GO / WATCH / NO-GO</strong> call and an original blueprint. This public mirror runs scans on GitHub Actions and publishes every dossier here. No copying. No guesswork.';
     }
     hydrateScanCard();
     const input = $('#scanInput');
@@ -529,7 +529,7 @@
         <section class="panel">
           <div class="empty">
             <div class="empty-mark">${ICON.spark}</div>
-            <h3>No dossiers yet — run your first scan</h3>
+            <h3>No dossiers yet â€” run your first scan</h3>
             <p>Paste a channel or video above. In a few seconds you get demand, opportunity, confidence, competitor evidence and an original blueprint.</p>
           </div>
         </section>`;
@@ -583,9 +583,9 @@
         </div>
         <div class="latest-side">
           <div class="mini-scores">
-            <div class="mini-score"><b>${a.demand_score ?? '—'}</b><span>Dem</span></div>
-            <div class="mini-score"><b>${a.opportunity_score ?? '—'}</b><span>Opp</span></div>
-            <div class="mini-score"><b>${a.confidence_score ?? '—'}</b><span>Conf</span></div>
+            <div class="mini-score"><b>${a.demand_score ?? 'â€”'}</b><span>Dem</span></div>
+            <div class="mini-score"><b>${a.opportunity_score ?? 'â€”'}</b><span>Opp</span></div>
+            <div class="mini-score"><b>${a.confidence_score ?? 'â€”'}</b><span>Conf</span></div>
           </div>
           <a class="btn btn-chrome btn-sm" href="#/analysis/${esc(a.id)}">Open dossier ${ICON.arrow}</a>
         </div>
@@ -601,9 +601,9 @@
         <div class="chan">${esc(a.channel_title || 'Unknown channel')}</div>
         <h4>${esc(a.focal_title || 'Untitled focal video')}</h4>
         <div class="dossier-scores">
-          <div><b class="c-${tone}">${a.demand_score ?? '—'}</b><span>Demand</span>${bar(a.demand_score, tone, true)}</div>
-          <div><b>${a.opportunity_score ?? '—'}</b><span>Opportunity</span>${bar(a.opportunity_score, '', true)}</div>
-          <div><b>${a.confidence_score ?? '—'}</b><span>Confidence</span>${bar(a.confidence_score, '', true)}</div>
+          <div><b class="c-${tone}">${a.demand_score ?? 'â€”'}</b><span>Demand</span>${bar(a.demand_score, tone, true)}</div>
+          <div><b>${a.opportunity_score ?? 'â€”'}</b><span>Opportunity</span>${bar(a.opportunity_score, '', true)}</div>
+          <div><b>${a.confidence_score ?? 'â€”'}</b><span>Confidence</span>${bar(a.confidence_score, '', true)}</div>
         </div>
       </a>`;
   }
@@ -641,7 +641,7 @@
       <div class="scanner-card" aria-live="polite">
         <div class="scan-top">
           <span class="scan-stage">${failed ? 'Scan failed' : esc(stage)}</span>
-          <span class="scan-pct">${failed ? '—' : `${Math.round(pct)}%`}</span>
+          <span class="scan-pct">${failed ? 'â€”' : `${Math.round(pct)}%`}</span>
         </div>
         <div class="scan-track"><i style="width:${failed ? 0 : pct}%"></i></div>
         <div class="scan-steps">
@@ -653,7 +653,7 @@
         ${failed
           ? `<div class="scan-error">${esc(job.error || 'The scan could not be completed.')}</div>
              <div style="margin-top:12px;position:relative;z-index:1"><button class="btn btn-ghost btn-sm" type="button" data-action="dismiss-job">Dismiss</button></div>`
-          : `<p class="scan-note">Scanning <span class="mono">${esc(job.query || '')}</span> — reading public YouTube pages directly. Typically 4–12 seconds; no credits used.</p>`}
+          : `<p class="scan-note">Scanning <span class="mono">${esc(job.query || '')}</span> â€” reading public YouTube pages directly. Typically 4â€“12 seconds; no credits used.</p>`}
       </div>`;
   }
 
@@ -684,14 +684,14 @@
     const expired = !!job.expired;
     const elapsed = waiting ? formatElapsed(Date.now() - (job.startedAt || Date.now())) : '';
     const note = waiting
-      ? 'Keep this tab open — the new dossier opens automatically the moment the scan is published (usually 1–2 minutes).'
+      ? 'Keep this tab open â€” the new dossier opens automatically the moment the scan is published (usually 1â€“2 minutes).'
       : expired
         ? 'The workflow is taking longer than usual. The dossier will land in Radar and on the Command Center when it finishes.'
         : 'Tap the button and press <b>Create</b> on GitHub; the result is published here automatically.';
     card.innerHTML = `
       <div class="scanner-card" aria-live="polite">
         <div class="scan-top">
-          <span class="scan-stage">${expired ? 'Still building — check Radar shortly' : waiting ? 'Cloud scan running on GitHub Actions' : 'Cloud scan · one tap on GitHub'}</span>
+          <span class="scan-stage">${expired ? 'Still building â€” check Radar shortly' : waiting ? 'Cloud scan running on GitHub Actions' : 'Cloud scan Â· one tap on GitHub'}</span>
           <span class="scan-pct">${waiting ? esc(elapsed) : 'GitHub'}</span>
         </div>
         <div class="scan-track"><i style="width:${waiting ? '62%' : expired ? '100%' : '14%'}"></i></div>
@@ -700,9 +700,9 @@
           <a class="btn btn-chrome" href="${esc(cloudIssueUrl(job.query || ''))}" target="_blank" rel="noopener" data-action="cloud-issue">${waiting ? 'Re-open GitHub issue' : 'Open GitHub to run scan'} ${ICON.external}</a>
           ${waiting
             ? '<button class="btn btn-ghost" type="button" data-action="cloud-cancel">Stop waiting</button>'
-            : '<button class="btn btn-ghost" type="button" data-action="cloud-wait">I created it — wait for result</button>'}
+            : '<button class="btn btn-ghost" type="button" data-action="cloud-wait">I created it â€” wait for result</button>'}
         </div>
-        <p class="scan-note" style="margin-top:12px">Query: <span class="mono">${esc(job.query || '')}</span> · Sign in to GitHub as the repository owner to submit the scan issue. Free, no API keys, no LLM tokens.</p>
+        <p class="scan-note" style="margin-top:12px">Query: <span class="mono">${esc(job.query || '')}</span> Â· Sign in to GitHub as the repository owner to submit the scan issue. Free, no API keys, no LLM tokens.</p>
       </div>`;
   }
 
@@ -765,18 +765,18 @@
         stopCloudWait();
         state.activeJob = null;
         if (parseHash().route === 'command') hydrateScanCard();
-        toast('Cloud scan complete — dossier ready.');
+        toast('Cloud scan complete â€” dossier ready.');
         location.hash = `#/analysis/${fresh.id}`;
         return;
       }
-    } catch (e) { /* transient network issue — keep waiting */ }
+    } catch (e) { /* transient network issue â€” keep waiting */ }
     const current = state.activeJob;
     if (current !== job || !job.waiting) return;
     if (Date.now() - job.startedAt > 360000) {
       job.waiting = false;
       job.expired = true;
       hydrateScanCard();
-      toast('Still running — the dossier will appear in Radar when ready.');
+      toast('Still running â€” the dossier will appear in Radar when ready.');
       return;
     }
     if (parseHash().route === 'command') hydrateScanCard();
@@ -824,7 +824,7 @@
           state.jobBusy = false;
           if (parseHash().route === 'command') hydrateScanCard();
           setScanBusy(false);
-          toast('Scan complete — dossier ready.');
+          toast('Scan complete â€” dossier ready.');
           location.hash = `#/analysis/${job.analysis_id}`;
           return;
         }
@@ -852,7 +852,7 @@
     view.innerHTML = `
       <div class="page-head">
         <div>
-          <span class="eyebrow">Radar · library</span>
+          <span class="eyebrow">Radar Â· library</span>
           <h1>Every scan, <span class="chrome-text">on the record.</span></h1>
           <p>The full audit trail of demand calls. Filter by verdict, search by channel or concept, open any dossier, export Markdown for your team.</p>
         </div>
@@ -863,13 +863,13 @@
       </div>
       <div class="toolbar">
         <label class="search-box">${ICON.search}
-          <input id="radarSearch" type="search" placeholder="Search channel, focal title or input…" aria-label="Search analyses" value="${esc(state.radarQuery)}">
+          <input id="radarSearch" type="search" placeholder="Search channel, focal title or inputâ€¦" aria-label="Search analyses" value="${esc(state.radarQuery)}">
         </label>
         <div class="filter-tabs" id="radarTabs" role="tablist" aria-label="Filter by verdict">
           ${['ALL', 'GO', 'WATCH', 'NO-GO'].map((f) => `<button type="button" class="filter-tab ${state.radarFilter === f ? 'active' : ''}" data-filter="${f}" role="tab" aria-selected="${state.radarFilter === f}">${f === 'ALL' ? 'All' : f}</button>`).join('')}
         </div>
       </div>
-      <div id="radarList"><div class="boot"><div class="boot-ring"></div><p>Loading library…</p></div></div>`;
+      <div id="radarList"><div class="boot"><div class="boot-ring"></div><p>Loading libraryâ€¦</p></div></div>`;
 
     $('#radarSearch').addEventListener('input', (e) => {
       state.radarQuery = e.target.value;
@@ -942,11 +942,11 @@
                   <td>${verdictBadge(code)}</td>
                   <td class="title-cell">
                     <a href="#/analysis/${esc(a.id)}">${esc(a.focal_title || 'Untitled focal video')}</a>
-                    <div class="sub">${esc(a.channel_title || 'Unknown channel')} · <span class="mono">${esc(a.id)}</span></div>
+                    <div class="sub">${esc(a.channel_title || 'Unknown channel')} Â· <span class="mono">${esc(a.id)}</span></div>
                   </td>
-                  <td><div class="score-cell"><b>${a.demand_score ?? '—'}</b>${bar(a.demand_score, tone)}</div></td>
-                  <td><div class="score-cell"><b>${a.opportunity_score ?? '—'}</b>${bar(a.opportunity_score, '')}</div></td>
-                  <td><div class="score-cell"><b>${a.confidence_score ?? '—'}</b>${bar(a.confidence_score, '')}</div></td>
+                  <td><div class="score-cell"><b>${a.demand_score ?? 'â€”'}</b>${bar(a.demand_score, tone)}</div></td>
+                  <td><div class="score-cell"><b>${a.opportunity_score ?? 'â€”'}</b>${bar(a.opportunity_score, '')}</div></td>
+                  <td><div class="score-cell"><b>${a.confidence_score ?? 'â€”'}</b>${bar(a.confidence_score, '')}</div></td>
                   <td class="num" style="color:var(--ink-3)">${esc(timeAgo(a.created_at))}</td>
                   <td>
                     <div class="row-actions">
@@ -994,7 +994,7 @@
   // ====================================================================================
   async function viewAnalysis(seq, view, id) {
     setCrumbs('Dossier');
-    view.innerHTML = `<div class="boot"><div class="boot-ring"></div><p>Opening dossier…</p></div>`;
+    view.innerHTML = `<div class="boot"><div class="boot-ring"></div><p>Opening dossierâ€¦</p></div>`;
     let data;
     try {
       data = await api(`/api/analyses/${encodeURIComponent(id)}`);
@@ -1006,7 +1006,7 @@
     if (seq !== state.renderSeq) return;
     const a = data.analysis;
     state.currentAnalysis = a;
-    setCrumbs(`${a.channel?.title || 'Dossier'} · ${a.id}`);
+    setCrumbs(`${a.channel?.title || 'Dossier'} Â· ${a.id}`);
     view.innerHTML = renderAnalysis(a);
     animateVisuals(view);
   }
@@ -1042,11 +1042,11 @@
         <div class="verdict-main">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
             ${verdictBadge(v.code, true)}
-            <span class="mono" style="font-size:11px;letter-spacing:.1em;color:var(--ink-3)">${esc(a.id)} · ${esc(fmtDate(a.created_at))}</span>
+            <span class="mono" style="font-size:11px;letter-spacing:.1em;color:var(--ink-3)">${esc(a.id)} Â· ${esc(fmtDate(a.created_at))}</span>
           </div>
           <h1>${esc(v.headline || v.code)}</h1>
           <p class="verdict-summary">${esc(v.summary || '')}</p>
-          <div class="verdict-action"><span>Action</span> ${esc(v.action || '—')}</div>
+          <div class="verdict-action"><span>Action</span> ${esc(v.action || 'â€”')}</div>
         </div>
         <div class="gauges">
           ${gauge(v.demand_score, 'Demand')}
@@ -1061,21 +1061,21 @@
         <div class="focal-cell">
           <div class="k">Channel</div>
           <div class="v"><a href="${safeUrl(ch.url)}" target="_blank" rel="noopener">${esc(ch.title || 'Unknown')}</a></div>
-          <div class="s">${esc(ch.handle || '')} · ${esc(fmtCount(ch.subscribers))} subscribers</div>
+          <div class="s">${esc(ch.handle || '')} Â· ${esc(fmtCount(ch.subscribers))} subscribers</div>
         </div>
         <div class="focal-cell">
           <div class="k">Focal ${focal.is_short ? 'Short' : 'video'}</div>
-          <div class="v"><a href="${safeUrl(focal.url)}" target="_blank" rel="noopener">${esc(focal.title || '—')}</a></div>
-          <div class="s">${esc(focal.format === 'short' ? 'Vertical / Short' : 'Long-form horizontal')} · ${esc(focal.duration_text || fmtDuration(focal.duration_sec))}</div>
+          <div class="v"><a href="${safeUrl(focal.url)}" target="_blank" rel="noopener">${esc(focal.title || 'â€”')}</a></div>
+          <div class="s">${esc(focal.format === 'short' ? 'Vertical / Short' : 'Long-form horizontal')} Â· ${esc(focal.duration_text || fmtDuration(focal.duration_sec))}</div>
         </div>
         <div class="focal-cell">
           <div class="k">Traction</div>
           <div class="v">${esc(fmtCount(focal.views))} views</div>
-          <div class="s">${esc(focal.age_text || fmtAge(focal.age_days))}${velocity ? ` · ${esc(velocity)}` : ''}</div>
+          <div class="s">${esc(focal.age_text || fmtAge(focal.age_days))}${velocity ? ` Â· ${esc(velocity)}` : ''}</div>
         </div>
         <div class="focal-cell">
           <div class="k">Outlier vs peers</div>
-          <div class="v">${focal.outlier_multiple != null ? `${Number(focal.outlier_multiple).toFixed(2)}×` : '—'}</div>
+          <div class="v">${focal.outlier_multiple != null ? `${Number(focal.outlier_multiple).toFixed(2)}Ã—` : 'â€”'}</div>
           <div class="s">${focal.outlier_basis === 'velocity' ? 'vs peer views/day pace' : focal.outlier_multiple != null ? 'cumulative views' : 'baseline unavailable'}</div>
         </div>
       </div>`);
@@ -1091,7 +1091,7 @@
         <div class="card-body">
           <div class="reasons">
             ${reasons.map((r) => {
-              const mark = r.kind === 'positive' ? '+' : r.kind === 'negative' ? '−' : '•';
+              const mark = r.kind === 'positive' ? '+' : r.kind === 'negative' ? 'âˆ’' : 'â€¢';
               return `<div class="reason ${esc(r.kind || 'neutral')}">
                 <span class="reason-mark">${mark}</span>
                 <div><b>${esc(r.title)}</b><p>${esc(r.detail)}</p></div>
@@ -1109,12 +1109,12 @@
         <div class="card-head"><h3><span class="idx">02</span>Competitor scan</h3><span class="tag ${comp.available === false ? 'tag-nogo' : 'tag-silver'}">${comp.available === false ? 'Search failed' : `Top ${comp.search_result_count ?? 0} results`}</span></div>
         <div class="card-body">
           ${comp.error ? `<div class="note-box" style="border-color:rgba(255,113,137,.35)"><b>Competitor search error:</b> ${esc(comp.error)}</div>` : ''}
-          <div class="query-line"><span>Query</span><code>${esc(comp.search_query || '—')}</code><span>·</span><span>${esc(comp.freshness_label || '')}</span></div>
+          <div class="query-line"><span>Query</span><code>${esc(comp.search_query || 'â€”')}</code><span>Â·</span><span>${esc(comp.freshness_label || '')}</span></div>
           <div class="comp-stats">
-            <div class="comp-stat"><span>Fresh + traction</span><b>${comp.fresh_traction_count ?? 0}</b><small>of ${comp.fresh_count ?? 0} fresh relevant (≤${esc(comp.window_days ?? 45)}d)</small></div>
+            <div class="comp-stat"><span>Fresh + traction</span><b>${comp.fresh_traction_count ?? 0}</b><small>of ${comp.fresh_count ?? 0} fresh relevant (â‰¤${esc(comp.window_days ?? 45)}d)</small></div>
             <div class="comp-stat"><span>Fresh top-3 avg</span><b>${esc(fmtCount(comp.fresh_top3_avg_views))}</b><small>median ${esc(fmtCount(comp.fresh_median_views))} incl. tiny copies</small></div>
-            <div class="comp-stat"><span>Near-identical</span><b>${comp.near_identical_fresh_traction ?? 0}</b><small>with traction · ${comp.near_identical_fresh ?? 0} total${junk ? ` · ${junk} noise` : ''}</small></div>
-            <div class="comp-stat"><span>Validation score</span><b>${comp.validation_score ?? '—'}</b><small>${esc(comp.validation_detail || '')}</small></div>
+            <div class="comp-stat"><span>Near-identical</span><b>${comp.near_identical_fresh_traction ?? 0}</b><small>with traction Â· ${comp.near_identical_fresh ?? 0} total${junk ? ` Â· ${junk} noise` : ''}</small></div>
+            <div class="comp-stat"><span>Validation score</span><b>${comp.validation_score ?? 'â€”'}</b><small>${esc(comp.validation_detail || '')}</small></div>
           </div>
           ${top.length ? `
           <div class="table-wrap">
@@ -1131,10 +1131,10 @@
                   return `<tr>
                     <td class="title-cell">
                       <a href="${safeUrl(c.url)}" target="_blank" rel="noopener">${esc(c.title)}</a>
-                      <div class="sub">${esc(c.channel || 'Unknown channel')}${c.duration_text ? ` · ${esc(c.duration_text)}` : ''}</div>
+                      <div class="sub">${esc(c.channel || 'Unknown channel')}${c.duration_text ? ` Â· ${esc(c.duration_text)}` : ''}</div>
                     </td>
                     <td class="num">${esc(fmtCount(c.views))}</td>
-                    <td class="num">${esc(c.age_days != null ? fmtAge(c.age_days) : (c.is_short ? 'hidden' : '—'))}</td>
+                    <td class="num">${esc(c.age_days != null ? fmtAge(c.age_days) : (c.is_short ? 'hidden' : 'â€”'))}</td>
                     <td><div class="sim-cell">${bar(sim, c.near_identical ? 'watch' : '')}<span>${sim}%</span></div></td>
                     <td><div style="display:flex;gap:4px;flex-wrap:wrap">${rel}${flags.join('')}</div></td>
                   </tr>`;
@@ -1156,14 +1156,14 @@
         <div class="card-head"><h3><span class="idx">03</span>Structural blueprint</h3><span class="tag tag-silver">Originality-first</span></div>
         <div class="card-body">
           <div class="bp-summary">
-            <div class="bp-cell"><span>Format class</span><b>${esc(fmt.label || '—')}</b><small>${esc(fmt.aspect_ratio || '')}</small></div>
-            <div class="bp-cell"><span>Suggested original runtime</span><b>${esc(dur.suggested_label || '—')}</b><small>source ${esc(dur.focal_label || '—')} · channel median ${esc(dur.channel_median_label || '—')}</small></div>
-            <div class="bp-cell"><span>Hook archetype</span><b>${esc(hook.primary || '—')}</b><small>${esc(hook.title_signature || '')}</small></div>
+            <div class="bp-cell"><span>Format class</span><b>${esc(fmt.label || 'â€”')}</b><small>${esc(fmt.aspect_ratio || '')}</small></div>
+            <div class="bp-cell"><span>Suggested original runtime</span><b>${esc(dur.suggested_label || 'â€”')}</b><small>source ${esc(dur.focal_label || 'â€”')} Â· channel median ${esc(dur.channel_median_label || 'â€”')}</small></div>
+            <div class="bp-cell"><span>Hook archetype</span><b>${esc(hook.primary || 'â€”')}</b><small>${esc(hook.title_signature || '')}</small></div>
           </div>
           <p class="bp-logic">${esc(hook.logic || '')}</p>
           ${(focal.patterns || hook.focal_patterns || []).length ? `<div class="pattern-tags" style="margin-bottom:16px">${(focal.patterns || hook.focal_patterns).map((p) => `<span class="tag tag-silver">${esc(p)}</span>`).join('')}</div>` : ''}
           ${dur.note ? `<p class="dim" style="margin:-6px 0 18px;font-size:12px">${esc(dur.note)}</p>` : ''}
-          <div class="eyebrow" style="margin-bottom:14px">Inferred beat sheet · write your own script from this</div>
+          <div class="eyebrow" style="margin-bottom:14px">Inferred beat sheet Â· write your own script from this</div>
           <ol class="beats">
             ${beats.map((b) => `
               <li class="beat">
@@ -1189,7 +1189,7 @@
             ${concepts.map((c, i) => `
               <article class="concept">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-                  <span class="concept-num">CONCEPT ${String(i + 1).padStart(2, '0')} · ${esc(c.archetype || '')}</span>
+                  <span class="concept-num">CONCEPT ${String(i + 1).padStart(2, '0')} Â· ${esc(c.archetype || '')}</span>
                   <button class="btn btn-ghost btn-sm" type="button" data-action="copy-concept" data-idx="${i}">${ICON.copy} Copy concept</button>
                 </div>
                 <h4>${esc(c.title)}</h4>
@@ -1217,7 +1217,7 @@
               : `<div class="channel-avatar channel-avatar-fallback">${initial}</div>`}
             <div style="min-width:0">
               <div class="channel-name">${esc(ch.title || 'Unknown channel')}</div>
-              <div class="channel-handle">${esc(ch.handle || '')}${ch.id ? ` · ${esc(ch.id)}` : ''}</div>
+              <div class="channel-handle">${esc(ch.handle || '')}${ch.id ? ` Â· ${esc(ch.id)}` : ''}</div>
             </div>
           </div>
           <div class="kv-grid">
@@ -1225,12 +1225,12 @@
             <div class="kv"><span>Videos on channel</span><b>${esc(fmtCount(ch.video_count))}</b></div>
             <div class="kv"><span>Long median views</span><b>${esc(fmtCount(st.median_views))}</b></div>
             <div class="kv"><span>Shorts median views</span><b>${esc(fmtCount(st.shorts_median_views))}</b></div>
-            <div class="kv"><span>Momentum ratio</span><b>${st.momentum_ratio != null ? `${Number(st.momentum_ratio).toFixed(2)}×` : '—'}</b></div>
-            <div class="kv"><span>Upload cadence</span><b>${st.median_gap_days != null ? `1 / ${Number(st.median_gap_days).toFixed(1)}d` : '—'}</b></div>
+            <div class="kv"><span>Momentum ratio</span><b>${st.momentum_ratio != null ? `${Number(st.momentum_ratio).toFixed(2)}Ã—` : 'â€”'}</b></div>
+            <div class="kv"><span>Upload cadence</span><b>${st.median_gap_days != null ? `1 / ${Number(st.median_gap_days).toFixed(1)}d` : 'â€”'}</b></div>
           </div>
-          ${st.momentum_reliable === false ? '<p class="dim" style="margin:-6px 0 12px;font-size:12px">Sample too small for a reliable momentum read — neutral placeholder used.</p>' : ''}
+          ${st.momentum_reliable === false ? '<p class="dim" style="margin:-6px 0 12px;font-size:12px">Sample too small for a reliable momentum read â€” neutral placeholder used.</p>' : ''}
           ${ch.description ? `<p class="chan-desc">${esc(ch.description)}</p>` : ''}
-          <div class="dim" style="font-size:12px">Sample: ${esc(st.long_sample ?? 0)} long-form · ${esc(st.short_sample ?? 0)} Shorts${st.uploads_per_week != null ? ` · ≈ ${Number(st.uploads_per_week).toFixed(1)} uploads/week` : ''}</div>
+          <div class="dim" style="font-size:12px">Sample: ${esc(st.long_sample ?? 0)} long-form Â· ${esc(st.short_sample ?? 0)} Shorts${st.uploads_per_week != null ? ` Â· â‰ˆ ${Number(st.uploads_per_week).toFixed(1)} uploads/week` : ''}</div>
         </div>
       </section>`);
 
@@ -1246,11 +1246,11 @@
               <span class="fmt tag ${focal.is_short ? 'tag-watch' : 'tag-silver'}">${focal.is_short ? 'Short' : 'Long'}</span>
             </a>
             <div style="min-width:0">
-              <div class="focal-title"><a href="${safeUrl(focal.url)}" target="_blank" rel="noopener">${esc(focal.title || '—')}</a></div>
-              <div class="focal-sub">${esc(focal.age_text || fmtAge(focal.age_days))} · ${esc(focal.duration_text || fmtDuration(focal.duration_sec))}</div>
+              <div class="focal-title"><a href="${safeUrl(focal.url)}" target="_blank" rel="noopener">${esc(focal.title || 'â€”')}</a></div>
+              <div class="focal-sub">${esc(focal.age_text || fmtAge(focal.age_days))} Â· ${esc(focal.duration_text || fmtDuration(focal.duration_sec))}</div>
               <div class="focal-metrics">
                 <span class="tag tag-silver">${esc(fmtCount(focal.views))} views</span>
-                ${focal.outlier_multiple != null ? `<span class="tag tag-silver">${Number(focal.outlier_multiple).toFixed(2)}× ${focal.outlier_basis === 'velocity' ? 'peer pace' : 'peer median'}</span>` : ''}
+                ${focal.outlier_multiple != null ? `<span class="tag tag-silver">${Number(focal.outlier_multiple).toFixed(2)}Ã— ${focal.outlier_basis === 'velocity' ? 'peer pace' : 'peer median'}</span>` : ''}
                 ${focal.percentile != null ? `<span class="tag">P${Math.round(focal.percentile)} views</span>` : ''}
                 ${focal.views_per_day != null ? `<span class="tag">${esc(fmtCount(focal.views_per_day))} views/day</span>` : ''}
               </div>
@@ -1273,7 +1273,7 @@
           ${blocks.map((b) => {
             const sec = scores[b.key] || {};
             return `<div class="score-block">
-              <div class="score-block-head"><h4>${b.title}${sec.level ? ` · ${esc(sec.level)}` : ''}</h4>${bar(sec.score, b.key === 'demand' ? tone : '', true)}<span class="pts">${sec.score ?? '—'}<small>/100</small></span></div>
+              <div class="score-block-head"><h4>${b.title}${sec.level ? ` Â· ${esc(sec.level)}` : ''}</h4>${bar(sec.score, b.key === 'demand' ? tone : '', true)}<span class="pts">${sec.score ?? 'â€”'}<small>/100</small></span></div>
               ${(sec.components || []).map((c) => `
                 <div class="comp">
                   <span class="cl">${esc(c.label)}<em>${Math.round((c.weight || 0) * 100)}%</em></span>
@@ -1322,7 +1322,7 @@
                 <a class="vid-row ${vid.is_focal ? 'is-focal' : ''}" href="${safeUrl(vid.url)}" target="_blank" rel="noopener" title="${esc(vid.title)}">
                   <span class="rank">${String(i + 1).padStart(2, '0')}</span>
                   <span class="vt">${esc(vid.title)}</span>
-                  <span class="vm">${esc(fmtCount(vid.views))}${vid.age_days != null ? ` · ${esc(fmtAge(vid.age_days))}` : ''}${vid.duration_text ? ` · ${esc(vid.duration_text)}` : ''}</span>
+                  <span class="vm">${esc(fmtCount(vid.views))}${vid.age_days != null ? ` Â· ${esc(fmtAge(vid.age_days))}` : ''}${vid.duration_text ? ` Â· ${esc(vid.duration_text)}` : ''}</span>
                 </a>`).join('')}
             </div>
           </div>
@@ -1338,13 +1338,13 @@
         <div class="card-body">
           <div class="dim" style="font-size:12px;line-height:1.6;margin-bottom:12px">
             ${esc(meta.scoring || '')}<br>
-            Scan took ${meth.scan_duration_ms != null ? `${(meth.scan_duration_ms / 1000).toFixed(1)}s` : '—'} · generated ${esc(fmtDate(meta.generated_at || a.created_at))}.
+            Scan took ${meth.scan_duration_ms != null ? `${(meth.scan_duration_ms / 1000).toFixed(1)}s` : 'â€”'} Â· generated ${esc(fmtDate(meta.generated_at || a.created_at))}.
           </div>
           <ul class="limits">${(meth.limitations || []).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
           <details style="margin-top:14px">
             <summary style="cursor:pointer;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)">Sources &amp; inputs</summary>
             <ul class="limits" style="margin-top:10px">${(meth.sources || []).map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
-            ${a.input?.query ? `<p class="dim" style="margin:10px 0 0;font-size:12px">Input: <span class="mono">${esc(a.input.query)}</span> → ${esc(a.input.resolved_type || '')} ${esc(a.input.resolved_url || '')}</p>` : ''}
+            ${a.input?.query ? `<p class="dim" style="margin:10px 0 0;font-size:12px">Input: <span class="mono">${esc(a.input.query)}</span> â†’ ${esc(a.input.resolved_type || '')} ${esc(a.input.resolved_url || '')}</p>` : ''}
           </details>
         </div>
       </section>`);
@@ -1364,11 +1364,11 @@
     const ch = a.channel || {};
     const focal = a.focal || {};
     const lines = [];
-    lines.push(`OBSIDIAN BRIEF — ${ch.title || 'Unknown channel'} — ${v.code || ''}`);
+    lines.push(`OBSIDIAN BRIEF â€” ${ch.title || 'Unknown channel'} â€” ${v.code || ''}`);
     lines.push(`Headline: ${v.headline || ''}`);
-    lines.push(`Scores: Demand ${v.demand_score}/100 · Opportunity ${v.opportunity_score}/100 · Confidence ${v.confidence_score}/100`);
+    lines.push(`Scores: Demand ${v.demand_score}/100 Â· Opportunity ${v.opportunity_score}/100 Â· Confidence ${v.confidence_score}/100`);
     lines.push(`Focal: ${focal.title || ''} (${fmtCount(focal.views)} views, ${focal.age_text || fmtAge(focal.age_days)}, ${focal.duration_text || fmtDuration(focal.duration_sec)})`);
-    lines.push(`Format: ${bp.format?.label || ''} · Suggested runtime: ${bp.duration?.suggested_label || ''} · Archetype: ${bp.hook?.primary || ''}`);
+    lines.push(`Format: ${bp.format?.label || ''} Â· Suggested runtime: ${bp.duration?.suggested_label || ''} Â· Archetype: ${bp.hook?.primary || ''}`);
     lines.push('');
     const concepts = bp.concepts || [];
     if (conceptIdx != null && concepts[conceptIdx]) {
@@ -1381,7 +1381,7 @@
     } else if (concepts[0]) {
       const c = concepts[0];
       lines.push(`TAKEAWAY: ${v.action || ''}`);
-      lines.push(`TOP CONCEPT: ${c.title} — ${c.angle}`);
+      lines.push(`TOP CONCEPT: ${c.title} â€” ${c.angle}`);
       lines.push(`WHY: ${c.why_it_can_work}`);
       lines.push(`PRODUCTION PATH: ${c.production_path}`);
       lines.push('');
@@ -1395,7 +1395,7 @@
   }
 
   // ====================================================================================
-  // FORGE (stage 2 — honest status)
+  // FORGE (stage 2 â€” honest status)
   // ====================================================================================
   const LADDER = [
     { n: '01', name: 'Scout', desc: 'Public channel + upload collector', status: 'online' },
@@ -1410,7 +1410,7 @@
   function ladderHtml() {
     return `<div class="ladder">${LADDER.map((s) => `
       <div class="ladder-step ${s.status === 'online' ? 'online' : s.status === 'next' ? 'next' : ''}">
-        <span class="n">${s.n} · ${s.status === 'online' ? 'ONLINE' : s.status === 'next' ? 'NEXT BUILD' : 'LOCKED'}</span>
+        <span class="n">${s.n} Â· ${s.status === 'online' ? 'ONLINE' : s.status === 'next' ? 'NEXT BUILD' : 'LOCKED'}</span>
         <b>${esc(s.name)}</b>
         <span>${esc(s.desc)}</span>
       </div>`).join('')}</div>`;
@@ -1421,12 +1421,12 @@
     view.innerHTML = `
       <div class="page-head">
         <div>
-          <span class="eyebrow">Studio · Forge · Stage 2</span>
+          <span class="eyebrow">Studio Â· Forge Â· Stage 2</span>
           <h1>From approved blueprint<br><span class="chrome-text">to finished original.</span></h1>
-          <p>Writer, voice, visuals, captions, motion graphics, QA and rendering. This is the next module in the build order — it is not installed in this version yet.</p>
+          <p>Writer, voice, visuals, captions, motion graphics, QA and rendering. This is the next module in the build order â€” it is not installed in this version yet.</p>
         </div>
       </div>
-      <div class="lock-banner">${ICON.lock}<span><b>Honest status:</b> Forge is not available yet. Nothing on this page is simulated or faked — below is exactly what will plug into the three online modules.</span></div>
+      <div class="lock-banner">${ICON.lock}<span><b>Honest status:</b> Forge is not available yet. Nothing on this page is simulated or faked â€” below is exactly what will plug into the three online modules.</span></div>
       ${ladderHtml()}
       <div class="grid grid-2" style="margin-top:20px">
         <section class="panel panel-pad">
@@ -1437,8 +1437,8 @@
               ['Writer', 'Drafts a fully original script from the beat sheet. No source transcript is reused.'],
               ['Fact-check', 'Checks claims, names and numbers; flags anything unverifiable before production.'],
               ['Originality gate', 'Scores the new script and title against the source and competitor titles for lexical and structural overlap.'],
-              ['Voice', 'Local TTS or your chosen voice provider — narration timed to the beat map.'],
-              ['Visuals', 'Branded motion graphics, generated images/clips and your own footage — never third-party clips.'],
+              ['Voice', 'Local TTS or your chosen voice provider â€” narration timed to the beat map.'],
+              ['Visuals', 'Branded motion graphics, generated images/clips and your own footage â€” never third-party clips.'],
               ['Captions & motion', 'Word-timed captions, kinetic titles and transitions rendered through HyperFrames + FFmpeg.'],
               ['QA & render', 'Frame checks, audio loudness, caption-safe layout and vertical/horizontal export.'],
             ].map(([n, d], i) => `<div class="pipe-row"><span class="pipe-num">${String(i + 1).padStart(2, '0')}</span><div><div class="pipe-name">${esc(n)}</div><div class="pipe-desc">${esc(d)}</div></div><span class="tag tag-silver">Next build</span></div>`).join('')}
@@ -1450,7 +1450,7 @@
             <h2 style="margin:8px 0 14px;font-size:19px;letter-spacing:-.02em">What I need from you to build Forge</h2>
             <ul class="check-list">
               <li>Your channel URL and niche focus (the analyser works on any public channel today).</li>
-              <li>Target format: Shorts (35–60s) or long-form, plus preferred language.</li>
+              <li>Target format: Shorts (35â€“60s) or long-form, plus preferred language.</li>
               <li>Voice direction: local system TTS or a provider key you own.</li>
               <li>Optional: Arena API key for higher-level research and fact-check prompts.</li>
               <li>Approval rule: every script and final cut waits for your GO before upload.</li>
@@ -1477,9 +1477,9 @@
     view.innerHTML = `
       <div class="page-head">
         <div>
-          <span class="eyebrow">Studio · Calendar · Locked</span>
+          <span class="eyebrow">Studio Â· Calendar Â· Locked</span>
           <h1>Publish when your audience<br><span class="chrome-text">is actually awake.</span></h1>
-          <p>Schedules generated from your own channel's analytics — not generic internet advice. Unlocks with the Publisher module and YouTube OAuth.</p>
+          <p>Schedules generated from your own channel's analytics â€” not generic internet advice. Unlocks with the Publisher module and YouTube OAuth.</p>
         </div>
       </div>
       <div class="lock-banner">${ICON.lock}<span><b>Locked.</b> No schedule is shown because no channel analytics are connected. OBSIDIAN will not invent posting times.</span></div>
@@ -1490,7 +1490,7 @@
           <h2 style="margin:8px 0 14px;font-size:19px;letter-spacing:-.02em">The posting cockpit</h2>
           <ul class="check-list">
             <li>Best-time slots computed from your real audience activity and upload history.</li>
-            <li>Queue of approved original cuts with status: draft → approved → scheduled → published.</li>
+            <li>Queue of approved original cuts with status: draft â†’ approved â†’ scheduled â†’ published.</li>
             <li>One-click and scheduled publishing of Shorts and long-form via the official YouTube Data API.</li>
             <li>Upload reminders and conflict detection so two formats never cannibalise each other.</li>
             <li>Private-first uploads until you flip the visibility switch.</li>
@@ -1516,7 +1516,7 @@
       const note = document.createElement('div');
       note.className = 'note-box';
       note.style.marginTop = '16px';
-      note.innerHTML = `<b>OAuth status:</b> ${esc(oauth.detail || 'Not configured.')} <br>See <a href="#/vault" style="text-decoration:underline;text-underline-offset:3px">Vault → Connections</a> for the full checklist.`;
+      note.innerHTML = `<b>OAuth status:</b> ${esc(oauth.detail || 'Not configured.')} <br>See <a href="#/vault" style="text-decoration:underline;text-underline-offset:3px">Vault â†’ Connections</a> for the full checklist.`;
       box.appendChild(note);
     }
   }
@@ -1529,12 +1529,12 @@
     view.innerHTML = `
       <div class="page-head">
         <div>
-          <span class="eyebrow">Studio · Growth · Locked</span>
+          <span class="eyebrow">Studio Â· Growth Â· Locked</span>
           <h1>Every upload makes<br><span class="chrome-text">the next call sharper.</span></h1>
-          <p>The learning loop compares what you published against real retention, CTR and traffic data — then recalibrates demand scoring for your channel.</p>
+          <p>The learning loop compares what you published against real retention, CTR and traffic data â€” then recalibrates demand scoring for your channel.</p>
         </div>
       </div>
-      <div class="lock-banner">${ICON.lock}<span><b>Locked.</b> Needs YouTube Analytics OAuth from the channel owner. Public metadata cannot reveal retention, CTR or subscriber attribution — and OBSIDIAN will not pretend it can.</span></div>
+      <div class="lock-banner">${ICON.lock}<span><b>Locked.</b> Needs YouTube Analytics OAuth from the channel owner. Public metadata cannot reveal retention, CTR or subscriber attribution â€” and OBSIDIAN will not pretend it can.</span></div>
       ${ladderHtml()}
       <div class="grid grid-2" style="margin-top:20px">
         <section class="panel panel-pad">
@@ -1543,7 +1543,7 @@
           <ul class="check-list">
             <li>Retention curves by hook archetype, runtime and opening beat.</li>
             <li>CTR and impression patterns by title signature and thumbnail direction.</li>
-            <li>Traffic sources: browse, suggested, search, Shorts feed — per format.</li>
+            <li>Traffic sources: browse, suggested, search, Shorts feed â€” per format.</li>
             <li>Subscriber attribution and returning-viewer lift per upload.</li>
             <li>Best posting windows and realistic cadence for your channel.</li>
             <li>Competitor freshness re-checked against your niche's live demand.</li>
@@ -1564,7 +1564,7 @@
             <span class="eyebrow">Prerequisites</span>
             <ul class="check-list" style="margin-top:8px">
               <li>YouTube Analytics OAuth scope from the channel owner.</li>
-              <li>Publisher module online — you need published originals to learn from.</li>
+              <li>Publisher module online â€” you need published originals to learn from.</li>
               <li>The Learning module itself (last in the build order).</li>
             </ul>
           </section>
@@ -1580,7 +1580,7 @@
     view.innerHTML = `
       <div class="page-head">
         <div>
-          <span class="eyebrow">System · Vault</span>
+          <span class="eyebrow">System Â· Vault</span>
           <h1>Local-first.<br><span class="chrome-text">Your data stays here.</span></h1>
           <p>Connections, exports, data location and the exact command-line surface of this build. Secrets are read from local environment variables and never displayed.</p>
         </div>
@@ -1612,7 +1612,7 @@
             <ul class="check-list" id="vaultPrivacy">
               <li class="done">One SQLite file at <span class="mono">obsidian/data/obsidian.db</span> holds saved dossiers and job history.</li>
               <li class="done">Analysis is metadata-only: no third-party video, audio or transcript is downloaded.</li>
-              <li class="done">The server binds to <span class="mono">127.0.0.1</span> only — never exposed to the network.</li>
+              <li class="done">The server binds to <span class="mono">127.0.0.1</span> only â€” never exposed to the network.</li>
               <li class="done">API keys live in <span class="mono">.env</span> on this machine; this UI only ever shows whether each key is present.</li>
             </ul>
           </section>
@@ -1629,8 +1629,8 @@
             <span class="eyebrow">About this build</span>
             <h2 style="margin:8px 0 12px;font-size:19px;letter-spacing:-.02em">OBSIDIAN <span class="mono" id="vaultVersion">v0.1.0</span></h2>
             <ul class="method-list">
-              <li><span class="k">Online</span><span>Scout (public collector) · Analyst (demand + competitor scoring) · Blueprint (structural DNA + original concepts).</span></li>
-              <li><span class="k">Next</span><span>Writer · Forge · QA · Publisher (OAuth) · Learning · MCP server + skill packaging.</span></li>
+              <li><span class="k">Online</span><span>Scout (public collector) Â· Analyst (demand + competitor scoring) Â· Blueprint (structural DNA + original concepts).</span></li>
+              <li><span class="k">Next</span><span>Writer Â· Forge Â· QA Â· Publisher (OAuth) Â· Learning Â· MCP server + skill packaging.</span></li>
               <li><span class="k">Boundary</span><span>OBSIDIAN helps you make original videos in proven formats. It does not copy third-party footage, audio, voice or scripts, and it never asks for your passwords.</span></li>
               <li><span class="k">Honesty</span><span>Scores are decision-support heuristics from public data. They do not guarantee views, monetisation or revenue.</span></li>
             </ul>
@@ -1649,7 +1649,7 @@
         if (sNote) sNote.innerHTML = '<div class="note-box" style="margin-bottom:14px"><b>Public cloud mirror.</b> You are on the GitHub Pages build. The library is public and is regenerated from the repository after every cloud scan; new scans are queued by opening a GitHub issue from the Command Center.</div>';
         const priv = $('#vaultPrivacy');
         if (priv) priv.innerHTML = `
-          <li class="done">Dossiers live as JSON + Markdown files in <span class="mono">site/data/</span> of the public repository — anyone with the link can read them.</li>
+          <li class="done">Dossiers live as JSON + Markdown files in <span class="mono">docs/data/</span> of the public repository â€” anyone with the link can read them.</li>
           <li class="done">Analysis is metadata-only: no third-party video, audio or transcript is downloaded or republished.</li>
           <li class="done">Cloud scans run on GitHub Actions via GitHub Issues; no API keys, cookies or OAuth tokens are exposed to the browser.</li>
           <li class="done">The private desktop build keeps its own SQLite database at <span class="mono">data/obsidian.db</span> and binds to <span class="mono">127.0.0.1</span> only.</li>`;
@@ -1661,7 +1661,7 @@
           const connected = !!item.connected;
           const waiting = /waiting/i.test(String(item.detail || ''));
           const tag = connected ? '<span class="tag tag-go">Connected</span>' : waiting ? '<span class="tag tag-watch">Awaiting consent</span>' : '<span class="tag">Not configured</span>';
-          const mark = connected ? 'ON' : waiting ? '…' : '—';
+          const mark = connected ? 'ON' : waiting ? 'â€¦' : 'â€”';
           return `<div class="integration-row">
             <span class="integration-ico">${mark}</span>
             <div><b>${esc(item.label || key)}</b><p>${esc(item.detail || '')}</p></div>
@@ -1677,7 +1677,7 @@
           lib.innerHTML = `<div class="vid-list">${state.radarItems.slice(0, 12).map((a) => `
             <div class="vid-row" style="grid-template-columns:52px minmax(0,1fr) auto;gap:8px">
               <span>${verdictBadge(a.verdict || a.code)}</span>
-              <a class="vt" href="#/analysis/${esc(a.id)}" title="${esc(a.focal_title || '')}">${esc(a.channel_title || '')} — ${esc(a.focal_title || '')}</a>
+              <a class="vt" href="#/analysis/${esc(a.id)}" title="${esc(a.focal_title || '')}">${esc(a.channel_title || '')} â€” ${esc(a.focal_title || '')}</a>
               <a class="icon-btn" href="${reportHref(a.id, true)}"${reportLinkAttrs(true)} title="Markdown report" aria-label="Markdown report">${ICON.download}</a>
             </div>`).join('')}</div>`;
         }
@@ -1691,7 +1691,7 @@
 
   async function exportAll() {
     try {
-      toast('Preparing export…');
+      toast('Preparing exportâ€¦');
       const list = await api('/api/analyses?limit=500');
       const items = list.analyses || [];
       if (!items.length) { toast('Nothing to export yet.'); return; }
@@ -1767,7 +1767,7 @@
       return;
     }
     if (action === 'copy-brief') {
-      if (state.currentAnalysis) copyText(buildBrief(state.currentAnalysis), 'Brief copied — paste it into your notes or writer.');
+      if (state.currentAnalysis) copyText(buildBrief(state.currentAnalysis), 'Brief copied â€” paste it into your notes or writer.');
       return;
     }
     if (action === 'copy-concept') {
@@ -1778,7 +1778,7 @@
     }
     if (action === 'raw-json') {
       if (state.currentAnalysis) {
-        openModal(`Raw dossier · ${state.currentAnalysis.id}`, `<pre>${esc(JSON.stringify(state.currentAnalysis, null, 2))}</pre>`);
+        openModal(`Raw dossier Â· ${state.currentAnalysis.id}`, `<pre>${esc(JSON.stringify(state.currentAnalysis, null, 2))}</pre>`);
       }
       return;
     }

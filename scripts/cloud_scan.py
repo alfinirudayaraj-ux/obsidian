@@ -1,4 +1,4 @@
-"""Run one OBSIDIAN scan inside GitHub Actions and rebuild the static site.
+﻿"""Run one OBSIDIAN scan inside GitHub Actions and rebuild the static site.
 
 Triggered by the ``Cloud scan`` workflow when the repository owner opens an
 issue whose title is a YouTube URL, @handle or channel name (or via manual
@@ -69,12 +69,12 @@ def main() -> int:
                 "in the issue title, then open a new scan issue."
             )
         if len(query) > 240:
-            raise ValueError("Query is too long (keep it under 240 characters — use a URL or @handle).")
+            raise ValueError("Query is too long (keep it under 240 characters â€” use a URL or @handle).")
 
         store = Store()
         analysis = service.analyze_query(query)
         store.save_analysis(analysis)
-        build_site(ROOT / "site", repo=repo, pages_url=pages, store=store)
+        build_site(ROOT / "docs", repo=repo, pages_url=pages, store=store)
 
         v = analysis["verdict"]
         ch = analysis["channel"]
@@ -82,13 +82,13 @@ def main() -> int:
         link = f"{pages}#/analysis/{analysis['id']}"
         comment = "\n".join(
             [
-                f"### {v['code']} — {v['headline']}",
+                f"### {v['code']} â€” {v['headline']}",
                 "",
-                f"**Channel:** {ch.get('title', 'Unknown')} · {format_count(ch.get('subscribers'))} subscribers",
-                f"**Focal:** {focal.get('title', '—')} · {format_count(focal.get('views'))} views · "
-                f"{format_age(focal.get('age_days'))} · {format_duration(focal.get('duration_sec'))}",
+                f"**Channel:** {ch.get('title', 'Unknown')} Â· {format_count(ch.get('subscribers'))} subscribers",
+                f"**Focal:** {focal.get('title', 'â€”')} Â· {format_count(focal.get('views'))} views Â· "
+                f"{format_age(focal.get('age_days'))} Â· {format_duration(focal.get('duration_sec'))}",
                 "",
-                f"**Demand {v['demand_score']}/100** · **Opportunity {v['opportunity_score']}/100** · "
+                f"**Demand {v['demand_score']}/100** Â· **Opportunity {v['opportunity_score']}/100** Â· "
                 f"**Confidence {v['confidence_score']}/100**",
                 "",
                 f"{v.get('summary', '')}",
@@ -98,14 +98,14 @@ def main() -> int:
                 "",
                 f"Full dossier on the dashboard (live ~1 minute after this comment): {link}",
                 "",
-                "_Structure transfer only — OBSIDIAN never reuses another creator's footage, audio, voice, thumbnail or script. "
+                "_Structure transfer only â€” OBSIDIAN never reuses another creator's footage, audio, voice, thumbnail or script. "
                 "Scores are decision-support heuristics from public data, not a guarantee of views or revenue._",
             ]
         )
         write_comment(comment)
         write_status("ok")
         git_output("analysis_id", analysis["id"])
-        print(f"Scan complete: {analysis['id']} — {v['code']} — {v['headline']}")
+        print(f"Scan complete: {analysis['id']} â€” {v['code']} â€” {v['headline']}")
         return 0
     except Exception as exc:  # noqa: BLE001 - report every failure back to the issue
         message = str(exc) or exc.__class__.__name__
