@@ -101,10 +101,63 @@
     radarQuery: '',
     scanSteps: ['Resolve', 'Scout', 'Competitors', 'Blueprint', 'Score', 'Verdict'],
     renderSeq: 0,
+    static: (typeof window !== 'undefined' && window.OBSIDIAN_STATIC) ? window.OBSIDIAN_STATIC : null,
   };
 
   // ------------------------------------------------------------------ API + toast + modal
+
+  // GitHub Pages mirror: the dashboard reads baked JSON files instead of the
+  // local API, and new scans are requested through a GitHub issue handled by
+  // the "Cloud scan" GitHub Actions workflow.
+  async function fetchStaticJson(rel) {
+    let res;
+    try {
+      res = await fetch(`${rel}${rel.includes('?') ? '&' : '?'}t=${Date.now()}`, { cache: 'no-store' });
+    } catch (e) {
+      throw new Error('Could not reach the cloud mirror. Check your connection and try again.');
+    }
+    if (!res.ok) throw new Error(`Cloud data not found (${res.status}).`);
+    return res.json();
+  }
+
+  async function staticApi(path, opts = {}) {
+    const method = String(opts.method || 'GET').toUpperCase();
+    if (method !== 'GET') throw new Error('That action is read-only in the GitHub Pages mirror.');
+    const [p, qs] = path.split('?');
+    if (p === '/api/overview') {
+      const idx = await fetchStaticJson('data/index.json');
+      return {
+        ok: true, stats: idx.stats, jobs: [], analyses: idx.analyses || [],
+        stages: idx.stages || [], integrations: idx.integrations || {}, generated_at: idx.generated_at,
+      };
+    }
+    if (p === '/api/config') {
+      const idx = await fetchStaticJson('data/index.json');
+      return {
+        ok: true, integrations: idx.integrations || {}, stages: idx.stages || [],
+        app: idx.app, version: idx.version, generated_at: idx.generated_at,
+      };
+    }
+    if (p === '/api/analyses') {
+      const idx = await fetchStaticJson('data/index.json');
+      const limit = Number(new URLSearchParams(qs || '').get('limit') || 500);
+      return { ok: true, analyses: (idx.analyses || []).slice(0, limit) };
+    }
+    const m = p.match(/^\/api\/analyses\/(an_[a-f0-9]{10})$/);
+    if (m) return fetchStaticJson(`data/a/${m[1]}.json`);
+    throw new Error('Not available in the cloud mirror.');
+  }
+
+  function reportHref(id, download = false) {
+    const enc = encodeURIComponent(id);
+    return state.static ? `data/r/${enc}.md` : `/api/analyses/${enc}/report.md${download ? '?download=1' : ''}`;
+  }
+  function reportLinkAttrs(download = false) {
+    return download && state.static ? ' download' : '';
+  }
+
   async function api(path, opts = {}) {
+    if (state.static) return staticApi(path, opts);
     const init = { headers: { 'Content-Type': 'application/json' }, ...opts };
     let res;
     try {
@@ -248,7 +301,7 @@
         <div class="engine-row"><span>Arena API</span><i class="${integ.arena && integ.arena.connected ? 'ok' : ''}"></i></div>
         <div class="engine-row"><span>YouTube OAuth</span><i class="${oauthDot}"></i></div>`;
       const st = $('#engineState');
-      if (st) st.textContent = 'Local';
+      if (st) st.textContent = state.static ? 'Cloud' : 'Local';
     }
   }
 
@@ -369,7 +422,7 @@
           ${EXAMPLES.map((ex) => `<button type="button" class="chip-btn" data-action="use-example" data-q="${esc(ex.q)}">${esc(ex.label)}</button>`).join('')}
         </div>
         <div id="scanCard"></div>
-        <div class="hero-meta">
+        <div class="hero-meta" id="heroMeta">
           <div><b>45-DAY WINDOW</b><span>Fresh competitor validation</span></div>
           <div><b>TOP 20 RESULTS</b><span>Per concept search scan</span></div>
           <div><b>~5 SECONDS</b><span>Direct public-page parsing</span></div>
@@ -408,9 +461,23 @@
       </div>
     </div>`;
 
+  const STATIC_HERO_META = `
+          <div><b>GITHUB PAGES</b><span>Permanent public link — any device</span></div>
+          <div><b>CLOUD SCANS</b><span>GitHub Actions · about 1–2 minutes</span></div>
+          <div><b>45-DAY WINDOW</b><span>Fresh competitor validation</span></div>
+          <div><b>0 TOKENS</b><span>Deterministic analyst — no LLM needed</span></div>`;
+
   async function viewCommand(seq, view) {
     setCrumbs('Command Center');
     view.innerHTML = `${HERO_HTML}${CMD_PLACEHOLDER}`;
+    if (state.static) {
+      const meta = $('#heroMeta');
+      if (meta) meta.innerHTML = STATIC_HERO_META;
+      const eye = $('.hero .eyebrow', view);
+      if (eye) eye.textContent = 'YouTube demand intelligence · public cloud mirror · zero tokens per scan';
+      const lede = $('.hero .lede', view);
+      if (lede) lede.innerHTML = 'Drop in a video, Short, channel URL or just a name. OBSIDIAN reads live uploads, competitor traction and the structural DNA behind the format — then hands you a <strong>GO / WATCH / NO-GO</strong> call and an original blueprint. This public mirror runs scans on GitHub Actions and publishes every dossier here. No copying. No guesswork.';
+    }
     hydrateScanCard();
     const input = $('#scanInput');
     if (input && !state.activeJob) input.focus({ preventScroll: true });
@@ -562,6 +629,10 @@
       card.innerHTML = '';
       return;
     }
+    if (job.status === 'cloud') {
+      hydrateCloudCard(card, job);
+      return;
+    }
     const pct = clampPct(job.progress || 0);
     const stage = job.stage || 'Queued';
     const idx = scanStepIndex(stage, pct);
@@ -594,7 +665,126 @@
     if (input) input.disabled = busy;
   }
 
+  // ---- cloud scans (GitHub Pages mirror) ---------------------------------------------
+
+  function cloudIssueUrl(query) {
+    const repo = (state.static && state.static.repo) || 'alfinirudayaraj-ux/obsidian';
+    const title = query.length > 240 ? query.slice(0, 240) : query;
+    const body = `Scan requested from the OBSIDIAN dashboard.\n\nQuery: ${query}\n`;
+    return `https://github.com/${repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  }
+
+  function formatElapsed(ms) {
+    const s = Math.max(0, Math.floor(ms / 1000));
+    return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`;
+  }
+
+  function hydrateCloudCard(card, job) {
+    const waiting = !!job.waiting;
+    const expired = !!job.expired;
+    const elapsed = waiting ? formatElapsed(Date.now() - (job.startedAt || Date.now())) : '';
+    const note = waiting
+      ? 'Keep this tab open — the new dossier opens automatically the moment the scan is published (usually 1–2 minutes).'
+      : expired
+        ? 'The workflow is taking longer than usual. The dossier will land in Radar and on the Command Center when it finishes.'
+        : 'Tap the button and press <b>Create</b> on GitHub; the result is published here automatically.';
+    card.innerHTML = `
+      <div class="scanner-card" aria-live="polite">
+        <div class="scan-top">
+          <span class="scan-stage">${expired ? 'Still building — check Radar shortly' : waiting ? 'Cloud scan running on GitHub Actions' : 'Cloud scan · one tap on GitHub'}</span>
+          <span class="scan-pct">${waiting ? esc(elapsed) : 'GitHub'}</span>
+        </div>
+        <div class="scan-track"><i style="width:${waiting ? '62%' : expired ? '100%' : '14%'}"></i></div>
+        <p class="scan-note" style="margin-top:12px;max-width:76ch">This public dashboard is a static GitHub Pages mirror, so live scans run in <span class="mono">GitHub Actions</span>. ${note}</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;position:relative;z-index:1">
+          <a class="btn btn-chrome" href="${esc(cloudIssueUrl(job.query || ''))}" target="_blank" rel="noopener" data-action="cloud-issue">${waiting ? 'Re-open GitHub issue' : 'Open GitHub to run scan'} ${ICON.external}</a>
+          ${waiting
+            ? '<button class="btn btn-ghost" type="button" data-action="cloud-cancel">Stop waiting</button>'
+            : '<button class="btn btn-ghost" type="button" data-action="cloud-wait">I created it — wait for result</button>'}
+        </div>
+        <p class="scan-note" style="margin-top:12px">Query: <span class="mono">${esc(job.query || '')}</span> · Sign in to GitHub as the repository owner to submit the scan issue. Free, no API keys, no LLM tokens.</p>
+      </div>`;
+  }
+
+  function stopCloudWait() {
+    const job = state.activeJob;
+    if (job && job.timer) clearTimeout(job.timer);
+  }
+
+  function startCloudScan(query) {
+    const q = String(query || '').trim();
+    if (!q) {
+      toast('Paste a YouTube URL, @handle or channel name first.');
+      const input = $('#scanInput');
+      if (input) input.focus();
+      return;
+    }
+    if (q.length > 240) {
+      toast('Keep the query under 240 characters (use a video URL or @handle).');
+      return;
+    }
+    stopCloudWait();
+    fetchStaticJson('data/index.json')
+      .then((idx) => (idx.analyses || []).map((a) => a.id))
+      .catch(() => null)
+      .then((ids) => {
+        state.activeJob = {
+          query: q,
+          status: 'cloud',
+          waiting: false,
+          expired: false,
+          startedAt: Date.now(),
+          beforeIds: ids,
+          timer: null,
+        };
+        hydrateScanCard();
+      });
+  }
+
+  function beginCloudWait() {
+    const job = state.activeJob;
+    if (!job || job.status !== 'cloud' || job.waiting) return;
+    job.waiting = true;
+    job.expired = false;
+    job.startedAt = Date.now();
+    hydrateScanCard();
+    pollCloudJob();
+  }
+
+  async function pollCloudJob() {
+    const job = state.activeJob;
+    if (!job || job.status !== 'cloud' || !job.waiting) return;
+    try {
+      const idx = await fetchStaticJson('data/index.json');
+      const items = idx.analyses || [];
+      const before = job.beforeIds;
+      const fresh = items.find((a) => (Array.isArray(before)
+        ? !before.includes(a.id)
+        : ((parseDate(a.created_at) || 0) >= job.startedAt - 120000)));
+      if (fresh) {
+        stopCloudWait();
+        state.activeJob = null;
+        if (parseHash().route === 'command') hydrateScanCard();
+        toast('Cloud scan complete — dossier ready.');
+        location.hash = `#/analysis/${fresh.id}`;
+        return;
+      }
+    } catch (e) { /* transient network issue — keep waiting */ }
+    const current = state.activeJob;
+    if (current !== job || !job.waiting) return;
+    if (Date.now() - job.startedAt > 360000) {
+      job.waiting = false;
+      job.expired = true;
+      hydrateScanCard();
+      toast('Still running — the dossier will appear in Radar when ready.');
+      return;
+    }
+    if (parseHash().route === 'command') hydrateScanCard();
+    job.timer = setTimeout(pollCloudJob, 5000);
+  }
+
   function startScan(query) {
+    if (state.static) { startCloudScan(query); return; }
     if (state.jobBusy) return;
     const q = String(query || '').trim();
     if (!q) {
@@ -713,7 +903,8 @@
     if (!wrap) return;
     const q = state.radarQuery.trim().toLowerCase();
     const items = state.radarItems.filter((a) => {
-      if (state.radarFilter !== 'ALL' && a.verdict !== state.radarFilter) return false;
+      const filterCode = a.verdict || a.code || '';
+      if (state.radarFilter !== 'ALL' && filterCode !== state.radarFilter) return false;
       if (!q) return true;
       return `${a.channel_title || ''} ${a.focal_title || ''} ${a.input_query || ''} ${a.id || ''}`.toLowerCase().includes(q);
     });
@@ -759,8 +950,8 @@
                   <td class="num" style="color:var(--ink-3)">${esc(timeAgo(a.created_at))}</td>
                   <td>
                     <div class="row-actions">
-                      <a class="icon-btn" href="/api/analyses/${esc(a.id)}/report.md?download=1" title="Download Markdown report" aria-label="Download Markdown report">${ICON.download}</a>
-                      <button class="icon-btn" type="button" data-action="delete-analysis" data-id="${esc(a.id)}" title="Delete dossier" aria-label="Delete dossier">${ICON.trash}</button>
+                      <a class="icon-btn" href="${reportHref(a.id, true)}"${reportLinkAttrs(true)} title="Download Markdown report" aria-label="Download Markdown report">${ICON.download}</a>
+                      ${state.static ? '' : `<button class="icon-btn" type="button" data-action="delete-analysis" data-id="${esc(a.id)}" title="Delete dossier" aria-label="Delete dossier">${ICON.trash}</button>`}
                     </div>
                   </td>
                 </tr>`;
@@ -774,6 +965,7 @@
   }
 
   async function deleteAnalysis(id) {
+    if (state.static) { toast('Deleting is disabled in the public cloud mirror.'); return; }
     const ok = await confirmDialog({
       title: 'Delete this dossier?',
       message: `Dossier ${id} and its saved analysis will be removed from the local database. This cannot be undone.`,
@@ -836,8 +1028,8 @@
         <a class="back-link" href="#/radar">${ICON.back} Radar</a>
         <div class="analysis-actions">
           <button class="btn btn-ghost btn-sm" type="button" data-action="copy-brief" data-id="${esc(a.id)}">${ICON.copy} Copy brief</button>
-          <a class="btn btn-ghost btn-sm" href="/api/analyses/${esc(a.id)}/report.md?download=1">${ICON.download} Markdown</a>
-          <a class="btn btn-ghost btn-sm" href="/api/analyses/${esc(a.id)}/report.md" target="_blank" rel="noopener">View report</a>
+          <a class="btn btn-ghost btn-sm" href="${reportHref(a.id, true)}"${reportLinkAttrs(true)}>${ICON.download} Markdown</a>
+          <a class="btn btn-ghost btn-sm" href="${reportHref(a.id, false)}" target="_blank" rel="noopener">View report</a>
           <button class="btn btn-ghost btn-sm" type="button" data-action="raw-json" data-id="${esc(a.id)}">Raw JSON</button>
         </div>
       </div>`);
@@ -1398,6 +1590,7 @@
           <section class="panel panel-pad" id="vaultConnections">
             <span class="eyebrow">Connections</span>
             <h2 style="margin:8px 0 8px;font-size:19px;letter-spacing:-.02em">Integrations &amp; local tools</h2>
+            <div id="vaultStaticNote"></div>
             <div id="vaultIntRows"><div class="boot" style="min-height:120px"><div class="boot-ring"></div></div></div>
           </section>
           <section class="panel panel-pad">
@@ -1416,7 +1609,7 @@
           <section class="panel panel-pad">
             <span class="eyebrow">Data &amp; privacy</span>
             <h2 style="margin:8px 0 12px;font-size:19px;letter-spacing:-.02em">What is stored, and where</h2>
-            <ul class="check-list">
+            <ul class="check-list" id="vaultPrivacy">
               <li class="done">One SQLite file at <span class="mono">obsidian/data/obsidian.db</span> holds saved dossiers and job history.</li>
               <li class="done">Analysis is metadata-only: no third-party video, audio or transcript is downloaded.</li>
               <li class="done">The server binds to <span class="mono">127.0.0.1</span> only — never exposed to the network.</li>
@@ -1451,6 +1644,16 @@
       applyIntegrations(cfg);
       state.radarItems = list.analyses || [];
       if (cfg.version) { const el = $('#vaultVersion'); if (el) el.textContent = `v${cfg.version}`; }
+      if (state.static) {
+        const sNote = $('#vaultStaticNote');
+        if (sNote) sNote.innerHTML = '<div class="note-box" style="margin-bottom:14px"><b>Public cloud mirror.</b> You are on the GitHub Pages build. The library is public and is regenerated from the repository after every cloud scan; new scans are queued by opening a GitHub issue from the Command Center.</div>';
+        const priv = $('#vaultPrivacy');
+        if (priv) priv.innerHTML = `
+          <li class="done">Dossiers live as JSON + Markdown files in <span class="mono">site/data/</span> of the public repository — anyone with the link can read them.</li>
+          <li class="done">Analysis is metadata-only: no third-party video, audio or transcript is downloaded or republished.</li>
+          <li class="done">Cloud scans run on GitHub Actions via GitHub Issues; no API keys, cookies or OAuth tokens are exposed to the browser.</li>
+          <li class="done">The private desktop build keeps its own SQLite database at <span class="mono">data/obsidian.db</span> and binds to <span class="mono">127.0.0.1</span> only.</li>`;
+      }
       const integ = cfg.integrations || {};
       const rows = $('#vaultIntRows');
       if (rows) {
@@ -1473,9 +1676,9 @@
         } else {
           lib.innerHTML = `<div class="vid-list">${state.radarItems.slice(0, 12).map((a) => `
             <div class="vid-row" style="grid-template-columns:52px minmax(0,1fr) auto;gap:8px">
-              <span>${verdictBadge(a.verdict)}</span>
+              <span>${verdictBadge(a.verdict || a.code)}</span>
               <a class="vt" href="#/analysis/${esc(a.id)}" title="${esc(a.focal_title || '')}">${esc(a.channel_title || '')} — ${esc(a.focal_title || '')}</a>
-              <a class="icon-btn" href="/api/analyses/${esc(a.id)}/report.md?download=1" title="Markdown report" aria-label="Markdown report">${ICON.download}</a>
+              <a class="icon-btn" href="${reportHref(a.id, true)}"${reportLinkAttrs(true)} title="Markdown report" aria-label="Markdown report">${ICON.download}</a>
             </div>`).join('')}</div>`;
         }
       }
@@ -1532,9 +1735,26 @@
       return;
     }
     if (action === 'dismiss-job') {
+      stopCloudWait();
       state.activeJob = null;
       state.jobBusy = false;
       setScanBusy(false);
+      hydrateScanCard();
+      return;
+    }
+    if (action === 'cloud-issue') {
+      // The anchor opens GitHub in a new tab; start watching this tab for the result.
+      const job = state.activeJob;
+      if (job && job.status === 'cloud' && !job.waiting) setTimeout(beginCloudWait, 60);
+      return;
+    }
+    if (action === 'cloud-wait') {
+      beginCloudWait();
+      return;
+    }
+    if (action === 'cloud-cancel') {
+      stopCloudWait();
+      state.activeJob = null;
       hydrateScanCard();
       return;
     }

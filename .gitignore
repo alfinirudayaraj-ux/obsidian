@@ -3,5 +3,6 @@ __pycache__/
 *.pyo
 .env
 data/
+cloud_result/
 *.log
 .DS_Store

@@ -175,6 +175,19 @@ def cmd_export(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_build_site(args: argparse.Namespace) -> int:
+    from .static_site import build_site
+
+    result = build_site(args.out, repo=args.repo, pages_url=args.pages_url)
+    if args.json:
+        _print_json(result)
+    else:
+        print(f"Static dashboard built: {result['out']}")
+        print(f"  Dossiers exported: {result['exported']}")
+        print(f"  Public URL:        {result['pages_url']}")
+    return 0
+
+
 def cmd_doctor(args: argparse.Namespace) -> int:
     status = integrations_status()
     print(f"{APP_NAME} {VERSION} — environment check")
@@ -229,6 +242,13 @@ def build_parser() -> argparse.ArgumentParser:
     ex.add_argument("id")
     ex.add_argument("--out", required=True, metavar="FILE")
     ex.set_defaults(func=cmd_export)
+
+    bs = sub.add_parser("build-site", help="Build the static GitHub Pages dashboard from saved analyses")
+    bs.add_argument("--out", default=str(config.ROOT / "site"), metavar="DIR", help="Output folder (default: <project>/site)")
+    bs.add_argument("--repo", default=None, metavar="OWNER/NAME", help="GitHub repository for cloud scans (default: $OBSIDIAN_REPO or built-in)")
+    bs.add_argument("--pages-url", default=None, metavar="URL", help="Public Pages URL written into the dashboard (default: $OBSIDIAN_PAGES_URL or derived)")
+    bs.add_argument("--json", action="store_true")
+    bs.set_defaults(func=cmd_build_site)
 
     d = sub.add_parser("doctor", help="Check local tools and connection status")
     d.set_defaults(func=cmd_doctor)

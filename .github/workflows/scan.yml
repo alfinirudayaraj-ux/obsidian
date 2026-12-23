@@ -1,0 +1,75 @@
+name: Cloud scan
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      query:
+        description: "YouTube URL, @handle or channel name"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: obsidian-cloud-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.issue.author_association == 'OWNER' ||
+      github.event.issue.author_association == 'MEMBER' ||
+      github.event.issue.author_association == 'COLLABORATOR'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run scan and rebuild the static dashboard
+        id: scan
+        continue-on-error: true
+        env:
+          QUERY: ${{ github.event_name == 'workflow_dispatch' && inputs.query || github.event.issue.title }}
+          OBSIDIAN_REPO: ${{ github.repository }}
+        run: python scripts/cloud_scan.py
+
+      - name: Publish results to GitHub Pages
+        if: steps.scan.outputs.status == 'ok'
+        env:
+          ANALYSIS_ID: ${{ steps.scan.outputs.analysis_id }}
+        run: |
+          git config user.name "obsidian-cloud[bot]"
+          git config user.email "obsidian-cloud[bot]@users.noreply.github.com"
+          git add site
+          if git diff --cached --quiet; then
+            echo "No site changes to commit."
+          else
+            git commit -m "scan: ${ANALYSIS_ID}"
+            git pull --rebase origin "${GITHUB_REF_NAME:-main}" || true
+            git push
+          fi
+
+      - name: Comment on and close the scan issue
+        if: always() && github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          STATUS: ${{ steps.scan.outputs.status }}
+        run: |
+          if [ -f cloud_result/comment.md ]; then
+            gh issue comment "$ISSUE" --body-file cloud_result/comment.md
+          fi
+          if [ "$STATUS" = "ok" ]; then
+            gh issue close "$ISSUE" --reason completed
+          fi
