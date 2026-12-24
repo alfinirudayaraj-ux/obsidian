@@ -77,6 +77,33 @@ def _rewrite_index(html: str) -> str:
     return html
 
 
+def import_site_analyses(store: Store, out_dir: Path | str) -> int:
+    """Load dossiers already published in a static mirror back into ``store``.
+
+    GitHub Actions runners start with an empty SQLite database, so the cloud
+    scan hydrates the store from the committed mirror (``docs/data/a/*.json``)
+    before adding the new dossier and rebuilding. That keeps the public library
+    cumulative across runs.
+    """
+    a_dir = Path(out_dir) / "data" / "a"
+    if not a_dir.exists():
+        return 0
+    imported = 0
+    for path in sorted(a_dir.glob("*.json")):
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        analysis = payload.get("analysis") if isinstance(payload, dict) else None
+        if not isinstance(analysis, dict) or not analysis.get("id"):
+            continue
+        if store.get_analysis(analysis["id"]):
+            continue
+        store.save_analysis(analysis)
+        imported += 1
+    return imported
+
+
 def _prune(directory: Path, keep: set[str]) -> None:
     if not directory.exists():
         return

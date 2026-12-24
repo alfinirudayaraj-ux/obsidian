@@ -22,7 +22,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from obsidian import service  # noqa: E402
-from obsidian.static_site import DEFAULT_PAGES_URL, DEFAULT_REPO, build_site  # noqa: E402
+from obsidian.static_site import DEFAULT_PAGES_URL, DEFAULT_REPO, build_site, import_site_analyses  # noqa: E402
 from obsidian.store import Store  # noqa: E402
 from obsidian.util import format_age, format_count, format_duration  # noqa: E402
 
@@ -72,6 +72,9 @@ def main() -> int:
             raise ValueError("Query is too long (keep it under 240 characters — use a URL or @handle).")
 
         store = Store()
+        restored = import_site_analyses(store, ROOT / "docs")
+        if restored:
+            print(f"Restored {restored} published dossier(s) from docs/data/ into the cloud library.")
         analysis = service.analyze_query(query)
         store.save_analysis(analysis)
         build_site(ROOT / "docs", repo=repo, pages_url=pages, store=store)
@@ -82,7 +85,7 @@ def main() -> int:
         link = f"{pages}#/analysis/{analysis['id']}"
         comment = "\n".join(
             [
-                f"### {v['code']} — {v['headline']}",
+                f"### {v['headline']}",
                 "",
                 f"**Channel:** {ch.get('title', 'Unknown')} · {format_count(ch.get('subscribers'))} subscribers",
                 f"**Focal:** {focal.get('title', '—')} · {format_count(focal.get('views'))} views · "
