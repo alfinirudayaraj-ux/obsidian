@@ -19,8 +19,8 @@ def _noop(_stage: str, _percent: int) -> None:
 def _public_video(v: dict[str, Any], focal_id: str | None = None) -> dict[str, Any]:
     keep = (
         "id", "title", "url", "thumbnail", "format", "is_short", "views", "age_days", "age_text",
-        "duration_sec", "duration_text", "outlier_multiple", "percentile", "views_per_day",
-        "patterns", "selection_reason",
+        "duration_sec", "duration_text", "outlier_multiple", "outlier_basis", "baseline_value",
+        "baseline_unit", "percentile", "views_per_day", "patterns", "selection_reason",
     )
     out = {k: v.get(k) for k in keep if k in v}
     out["is_focal"] = bool(focal_id and v.get("id") == focal_id)

@@ -32,7 +32,7 @@ def _human_summary(a: dict[str, Any], out_path: str | None = None) -> None:
     s = a["scores"]
     print("")
     print(f"  {APP_NAME}  //  {a['id']}")
-    print("  " + "â”€" * 64)
+    print("  " + "─" * 64)
     print(f"  CHANNEL   {ch['title']}  ({ch.get('handle') or 'no handle'})")
     print(f"            {format_count(ch.get('subscribers'))} subscribers  |  {ch.get('url')}")
     print(f"  FOCAL     {focal['title']}")
@@ -54,7 +54,7 @@ def _human_summary(a: dict[str, Any], out_path: str | None = None) -> None:
         print(f"               Fresh relevant median: {format_count(comp.get('fresh_median_views'))} views")
     for item in (comp.get("top") or [])[:4]:
         rel = "direct" if item.get("direct") else "adjacent" if item.get("adjacent") else "weak"
-        print(f"               - [{rel}] {item.get('title')} â€” {item.get('channel')} â€” {format_count(item.get('views'))} views â€” {format_age(item.get('age_days'))}")
+        print(f"               - [{rel}] {item.get('title')} — {item.get('channel')} — {format_count(item.get('views'))} views — {format_age(item.get('age_days'))}")
     print("")
     print(f"  STRUCTURE   {bp['format']['label']}  |  archetype: {bp['hook']['primary']}  |  suggested original runtime: {bp['duration']['suggested_label']}")
     print(f"              {bp['hook']['logic']}")
@@ -65,7 +65,7 @@ def _human_summary(a: dict[str, Any], out_path: str | None = None) -> None:
     print("")
     print("  NEXT")
     for step in v.get("next_actions", []):
-        print(f"   â†’ {step}")
+        print(f"   → {step}")
     print("")
     print("  Guardrail: structure transfer only. Never reuse source footage, audio, voice, thumbnail or script.")
     if out_path:
@@ -190,7 +190,7 @@ def cmd_build_site(args: argparse.Namespace) -> int:
 
 def cmd_doctor(args: argparse.Namespace) -> int:
     status = integrations_status()
-    print(f"{APP_NAME} {VERSION} â€” environment check")
+    print(f"{APP_NAME} {VERSION} — environment check")
     print(f"  Python: {sys.version.split()[0]}")
     print(f"  Data dir: {config.data_dir()}")
     print(f"  Database: {config.db_path()}")
@@ -204,7 +204,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="obsidian", description="OBSIDIAN â€” demand analyst and original-video autopilot (Phase 1: Scout/Analyst/Blueprint)")
+    p = argparse.ArgumentParser(prog="obsidian", description="OBSIDIAN — demand analyst and original-video autopilot (Phase 1: Scout/Analyst/Blueprint)")
     p.add_argument("--version", action="version", version=f"{APP_NAME} {VERSION}")
     sub = p.add_subparsers(dest="command", required=True)
 

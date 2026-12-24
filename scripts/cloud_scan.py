@@ -69,7 +69,7 @@ def main() -> int:
                 "in the issue title, then open a new scan issue."
             )
         if len(query) > 240:
-            raise ValueError("Query is too long (keep it under 240 characters â€” use a URL or @handle).")
+            raise ValueError("Query is too long (keep it under 240 characters — use a URL or @handle).")
 
         store = Store()
         analysis = service.analyze_query(query)
@@ -82,13 +82,13 @@ def main() -> int:
         link = f"{pages}#/analysis/{analysis['id']}"
         comment = "\n".join(
             [
-                f"### {v['code']} â€” {v['headline']}",
+                f"### {v['code']} — {v['headline']}",
                 "",
-                f"**Channel:** {ch.get('title', 'Unknown')} Â· {format_count(ch.get('subscribers'))} subscribers",
-                f"**Focal:** {focal.get('title', 'â€”')} Â· {format_count(focal.get('views'))} views Â· "
-                f"{format_age(focal.get('age_days'))} Â· {format_duration(focal.get('duration_sec'))}",
+                f"**Channel:** {ch.get('title', 'Unknown')} · {format_count(ch.get('subscribers'))} subscribers",
+                f"**Focal:** {focal.get('title', '—')} · {format_count(focal.get('views'))} views · "
+                f"{format_age(focal.get('age_days'))} · {format_duration(focal.get('duration_sec'))}",
                 "",
-                f"**Demand {v['demand_score']}/100** Â· **Opportunity {v['opportunity_score']}/100** Â· "
+                f"**Demand {v['demand_score']}/100** · **Opportunity {v['opportunity_score']}/100** · "
                 f"**Confidence {v['confidence_score']}/100**",
                 "",
                 f"{v.get('summary', '')}",
@@ -98,14 +98,14 @@ def main() -> int:
                 "",
                 f"Full dossier on the dashboard (live ~1 minute after this comment): {link}",
                 "",
-                "_Structure transfer only â€” OBSIDIAN never reuses another creator's footage, audio, voice, thumbnail or script. "
+                "_Structure transfer only — OBSIDIAN never reuses another creator's footage, audio, voice, thumbnail or script. "
                 "Scores are decision-support heuristics from public data, not a guarantee of views or revenue._",
             ]
         )
         write_comment(comment)
         write_status("ok")
         git_output("analysis_id", analysis["id"])
-        print(f"Scan complete: {analysis['id']} â€” {v['code']} â€” {v['headline']}")
+        print(f"Scan complete: {analysis['id']} — {v['code']} — {v['headline']}")
         return 0
     except Exception as exc:  # noqa: BLE001 - report every failure back to the issue
         message = str(exc) or exc.__class__.__name__

@@ -312,27 +312,6 @@ def _competitor_validation_score(
     return 22.0, None, "No relevant competitor uploads were found in the top search results."
 
 
-def _enrich_short_result(item: dict[str, Any], enrich_fn: Callable[[str], dict[str, Any] | None]) -> dict[str, Any]:
-    """Fetch watch-page metadata for a relevant Short found via search (no date in search)."""
-    try:
-        meta = enrich_fn(item["id"])
-    except Exception:  # noqa: BLE001 - enrichment is best-effort
-        return item
-    if not meta:
-        return item
-    out = dict(item)
-    for key in ("age_days", "age_text", "channel", "channel_title", "channel_id", "channel_url", "views", "duration_sec", "duration_text"):
-        if meta.get(key) not in (None, "") and not out.get(key):
-            out[key] = meta[key]
-    if meta.get("age_days") is not None:
-        out["age_days"] = meta["age_days"]
-        out["age_text"] = meta.get("age_text") or ""
-    out["is_short"] = True
-    out["format"] = "short"
-    out["enriched"] = True
-    return out
-
-
 def analyze_competitors(
     focal: dict[str, Any],
     channel: dict[str, Any],

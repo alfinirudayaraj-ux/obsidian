@@ -49,12 +49,12 @@ def static_integrations() -> dict[str, dict[str, object]]:
         "youtube_oauth": {
             "connected": False,
             "label": "YouTube account (OAuth)",
-            "detail": "Not configured on the cloud mirror â€” unlocks with the Publisher module.",
+            "detail": "Not configured on the cloud mirror — unlocks with the Publisher module.",
         },
         "arena": {
             "connected": False,
             "label": "Arena API (strategy / writing)",
-            "detail": "Not configured. Optional â€” the analyst is deterministic and uses no LLM tokens.",
+            "detail": "Not configured. Optional — the analyst is deterministic and uses no LLM tokens.",
         },
     }
 
@@ -67,12 +67,12 @@ def _rewrite_index(html: str) -> str:
         '<script src="static-config.js"></script>\n  <script src="app.js"></script>',
     )
     html = html.replace(
-        '<span class="chip chip-live" title="Runs on 127.0.0.1 â€” no cloud dependency for analysis"><i class="dot"></i> Local engine</span>',
-        '<span class="chip chip-live" title="Public GitHub Pages mirror â€” scans run on GitHub Actions"><i class="dot"></i> Cloud mirror</span>',
+        '<span class="chip chip-live" title="Runs on 127.0.0.1 — no cloud dependency for analysis"><i class="dot"></i> Local engine</span>',
+        '<span class="chip chip-live" title="Public GitHub Pages mirror — scans run on GitHub Actions"><i class="dot"></i> Cloud mirror</span>',
     )
     html = html.replace(
         "<span>OBSIDIAN runs locally on this machine.</span>",
-        "<span>OBSIDIAN cloud mirror â€” scans run on GitHub Actions and publish here.</span>",
+        "<span>OBSIDIAN cloud mirror — scans run on GitHub Actions and publish here.</span>",
     )
     return html
 

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 import urllib.parse
+from datetime import datetime, timezone
 from typing import Any
 
 from .util import (
@@ -410,19 +411,25 @@ def fetch_channel(channel_url: str, tabs: tuple[str, ...] = ("videos", "shorts")
     return meta
 
 
-def fetch_video(video_id: str) -> dict[str, Any]:
-    """Fetch public metadata for a single video via its watch page."""
-    if not _VIDEO_ID_RE.match(video_id or ""):
-        raise UnsupportedInput(f"Invalid video id: {video_id}")
-    url = f"https://www.youtube.com/watch?v={video_id}"
-    html = http_get_text(url, timeout=30, retries=1)
-    player = extract_json_object(html, "var ytInitialPlayerResponse =")
-    if not isinstance(player, dict):
-        raise FetchError(f"Could not read video page: {url}")
-    playability = player.get("playabilityStatus", {}) or {}
-    if playability.get("status") not in (None, "OK"):
-        reason = clean_text(playability.get("reason") or playability.get("status"))
-        raise FetchError(f"Video is not publicly playable ({reason}): {url}")
+_DATE_LABEL_RE = re.compile(r"([A-Z][a-z]{2,8})\s+(\d{1,2}),?\s+(\d{4})")
+
+
+def _age_from_date_label(text: str) -> tuple[float | None, str]:
+    """Parse absolute YouTube date labels such as 'Dec 19, 2026' or 'Premiered Dec 19, 2026'."""
+    t = clean_text(text)
+    m = _DATE_LABEL_RE.search(t)
+    if not m:
+        return None, ""
+    for fmt in ("%b %d %Y", "%B %d %Y"):
+        try:
+            dt = datetime.strptime(f"{m.group(1)} {m.group(2)} {m.group(3)}", fmt).replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+        return round(max(0.0, (now_utc() - dt).total_seconds() / 86400.0), 3), dt.date().isoformat()
+    return None, ""
+
+
+def _video_from_player(video_id: str, url: str, player: dict[str, Any], html: str) -> dict[str, Any]:
     details = player.get("videoDetails", {}) or {}
     micro = (player.get("microformat", {}) or {}).get("playerMicroformatRenderer", {}) or {}
     publish_date = micro.get("publishDate") or micro.get("uploadDate")
@@ -451,6 +458,102 @@ def fetch_video(video_id: str) -> dict[str, Any]:
         "description": clean_text(details.get("shortDescription")),
         "is_live": bool(details.get("isLiveContent")),
     }
+
+
+def _video_from_initial(video_id: str, url: str, initial: dict[str, Any], html: str) -> dict[str, Any] | None:
+    """Build video metadata from ``ytInitialData`` when the player is bot-gated.
+
+    GitHub Actions / datacenter IPs often receive ``LOGIN_REQUIRED`` (bot check)
+    from the player endpoint while the public watch page still exposes title,
+    views, publish date, owner and description in ``ytInitialData``.
+    """
+    primary = next(walk(initial, "videoPrimaryInfoRenderer"), None) or {}
+    secondary = next(walk(initial, "videoSecondaryInfoRenderer"), None) or {}
+    if not isinstance(primary, dict):
+        primary = {}
+    if not isinstance(secondary, dict):
+        secondary = {}
+    title = node_text(primary.get("title"))
+    view_renderer = (primary.get("viewCount") or {}).get("videoViewCountRenderer", {}) if isinstance(primary.get("viewCount"), dict) else {}
+    views_text = (
+        node_text(view_renderer.get("viewCount"))
+        or node_text(view_renderer.get("originalViewCount"))
+        or node_text(view_renderer.get("shortViewCount"))
+    )
+    views = parse_count(views_text)
+    date_text = node_text(primary.get("dateText"))
+    rel_text = node_text(primary.get("relativeDateText"))
+    age_days, published_at = _age_from_date_label(date_text)
+    if age_days is None:
+        age_days = parse_age_days(date_text) or parse_age_days(rel_text)
+    if not title and views is None:
+        return None
+
+    owner = ((secondary.get("owner") or {}).get("videoOwnerRenderer") or {}) if isinstance(secondary.get("owner"), dict) else {}
+    if not isinstance(owner, dict):
+        owner = {}
+    channel_title = node_text(owner.get("title"))
+    channel_id = ""
+    for endpoint in walk(owner.get("title", {}), "browseEndpoint"):
+        if isinstance(endpoint, dict):
+            channel_id = clean_text(endpoint.get("browseId"))
+            if channel_id:
+                break
+    if not channel_id:
+        for endpoint in walk(owner, "browseEndpoint"):
+            if isinstance(endpoint, dict):
+                channel_id = clean_text(endpoint.get("browseId"))
+                if channel_id:
+                    break
+    if not channel_id and channel_title:
+        hit = search_channel(channel_title)
+        if hit:
+            channel_id = hit.get("id") or ""
+    channel_url = f"https://www.youtube.com/channel/{channel_id}" if channel_id else ""
+    description = node_text(secondary.get("attributedDescription")) or node_text(secondary.get("description"))
+    is_short = "/shorts/" in html[:200000]
+    return {
+        "id": video_id,
+        "title": title or video_id,
+        "url": url,
+        "thumbnail": _thumb(video_id),
+        "format": "short" if is_short else "long",
+        "is_short": is_short,
+        "views": views,
+        "age_days": age_days,
+        "age_text": "",
+        "published_at": published_at or date_text,
+        "duration_sec": None,
+        "duration_text": "",
+        "channel_id": channel_id,
+        "channel_title": channel_title,
+        "channel_url": channel_url,
+        "category": "",
+        "description": description,
+        "is_live": False,
+        "player_gated": True,
+    }
+
+
+def fetch_video(video_id: str) -> dict[str, Any]:
+    """Fetch public metadata for a single video via its watch page."""
+    if not _VIDEO_ID_RE.match(video_id or ""):
+        raise UnsupportedInput(f"Invalid video id: {video_id}")
+    url = f"https://www.youtube.com/watch?v={video_id}"
+    html = http_get_text(url, timeout=30, retries=1)
+    player = extract_json_object(html, "var ytInitialPlayerResponse =")
+    initial = extract_json_object(html, "var ytInitialData =")
+    playability = (player.get("playabilityStatus", {}) if isinstance(player, dict) else {}) or {}
+    if isinstance(player, dict) and playability.get("status") in (None, "OK"):
+        return _video_from_player(video_id, url, player, html)
+    if isinstance(initial, dict):
+        fallback = _video_from_initial(video_id, url, initial, html)
+        if fallback:
+            return fallback
+    if not isinstance(player, dict) and not isinstance(initial, dict):
+        raise FetchError(f"Could not read video page: {url}")
+    reason = clean_text(playability.get("reason") or playability.get("status"))
+    raise FetchError(f"Video is not publicly playable ({reason or 'no public metadata'}): {url}")
 
 
 def _search_initial(query: str, sp: str) -> dict[str, Any]:
