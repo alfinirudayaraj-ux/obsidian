@@ -33,6 +33,48 @@ def get(url: str, headers: dict[str, str] | None = None, data: bytes | None = No
         return -1, f"{exc.__class__.__name__}: {exc}"
 
 
+def extract_json_object(html: str, marker: str):
+    idx = html.find(marker)
+    if idx < 0:
+        return None
+    start = html.find("{", idx + len(marker) - 1)
+    if start < 0:
+        return None
+    try:
+        obj, _end = json.JSONDecoder().raw_decode(html[start:])
+        return obj
+    except Exception:
+        return None
+
+
+def walk(node, key):
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k == key:
+                yield v
+            yield from walk(v, key)
+    elif isinstance(node, list):
+        for item in node:
+            yield from walk(item, key)
+
+
+def node_text(node) -> str:
+    if node is None:
+        return ""
+    if isinstance(node, str):
+        return node
+    if isinstance(node, dict):
+        if "simpleText" in node:
+            return str(node.get("simpleText") or "")
+        runs = node.get("runs")
+        if isinstance(runs, list):
+            return "".join(str(r.get("text", "")) for r in runs if isinstance(r, dict))
+        content = node.get("content")
+        if isinstance(content, str):
+            return content
+    return ""
+
+
 def classify(name: str, status: int, body: str, needles: tuple[str, ...]) -> None:
     low = body.lower()
     bots = [m for m in BOT_MARKERS if m in low]
@@ -40,78 +82,117 @@ def classify(name: str, status: int, body: str, needles: tuple[str, ...]) -> Non
     print(f"{name}: http={status} len={len(body)} bot={bots or '-'} hits={hits or '-'}")
 
 
-def main() -> None:
-    vid = "_ZUqEla8nko"
-    cid = "UCsBjURrPoezykLs9EqgamOA"
+def dump_watch(vid: str, label: str) -> None:
+    print(f"\n=== WATCH {vid} ({label}) ===")
+    status, body = get(f"https://www.youtube.com/watch?v={vid}&hl=en&gl=US")
+    print("http:", status, "len:", len(body))
+    if status != 200:
+        return
+    player = extract_json_object(body, "var ytInitialPlayerResponse =")
+    initial = extract_json_object(body, "var ytInitialData =")
+    print("player type:", type(player).__name__, "initial type:", type(initial).__name__)
+    if isinstance(player, dict):
+        ps = player.get("playabilityStatus", {}) or {}
+        print("playability:", ps.get("status"), "| reason:", ps.get("reason"))
+        print("player keys:", sorted(player.keys()))
+        vd = player.get("videoDetails", {}) or {}
+        if vd:
+            print("videoDetails:", {k: vd.get(k) for k in ("title", "lengthSeconds", "viewCount", "author", "channelId", "isLiveContent")})
+        mf = ((player.get("microformat") or {}).get("playerMicroformatRenderer") or {})
+        if mf:
+            print("microformat:", {k: mf.get(k) for k in ("title", "lengthSeconds", "viewCount", "publishDate", "uploadDate", "ownerChannelName", "externalChannelId", "category", "urlCanonical")})
+        else:
+            print("microformat: absent")
+        print("storyboards:", bool(player.get("storyboards")), "streamingData:", bool(player.get("streamingData")))
+    if isinstance(initial, dict):
+        for key in ("videoPrimaryInfoRenderer", "videoSecondaryInfoRenderer"):
+            found = list(walk(initial, key))
+            print(f"initial {key}: {len(found)}")
+            for item in found[:1]:
+                if key == "videoPrimaryInfoRenderer":
+                    print("   title:", node_text(item.get("title"))[:80])
+                    print("   viewCount:", node_text(item.get("viewCount", {}).get("videoViewCountRenderer", {}).get("viewCount")) or node_text(item.get("viewCount", {}).get("videoViewCountRenderer", {}).get("originalViewCount")))
+                    print("   dateText:", node_text(item.get("dateText")))
+                    print("   relativeDateText:", node_text(item.get("relativeDateText")))
+                else:
+                    owner = item.get("owner", {}).get("videoOwnerRenderer", {})
+                    print("   owner:", node_text(owner.get("title")))
+                    desc = node_text(item.get("attributedDescription")) or node_text(item.get("description"))
+                    print("   desc len:", len(desc))
+        print("initial top keys:", sorted(initial.keys())[:20])
 
-    for name, url, needles in [
-        ("watch", f"https://www.youtube.com/watch?v={vid}&hl=en&gl=US", ("ytInitialPlayerResponse", "ytInitialData", '"viewCount"', '"publishDate"')),
-        ("shorts_page", f"https://www.youtube.com/shorts/{vid}?hl=en", ("ytInitialPlayerResponse", "ytInitialData", "shortsLockupViewModel")),
-        ("channel_videos", f"https://www.youtube.com/@Fireship/videos?hl=en", ("ytInitialData", "richItemRenderer", "videoRenderer")),
-        ("channel_about", "https://www.youtube.com/@Fireship/about?hl=en", ("ytInitialData", "subscriberCountText", "pageHeaderViewModel")),
-        ("channel_by_id", f"https://www.youtube.com/channel/{cid}/videos?hl=en", ("ytInitialData", "richItemRenderer")),
-        ("search_videos", "https://www.youtube.com/results?search_query=ai+coding&sp=EgIQAQ%3D%3D&hl=en", ("ytInitialData", "videoRenderer")),
-        ("search_shorts", "https://www.youtube.com/results?search_query=guess+the+flag&sp=EgIYAQ%3D%3D&hl=en", ("ytInitialData", "shortsLockupViewModel", "reelItemRenderer")),
-        ("oembed", f"https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v={vid}&format=json", ("title", "author_name")),
-        ("rss", f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}", ("<entry>", "statistics", "published")),
-        ("rss_handle", "https://www.youtube.com/feeds/videos.xml?user=Fireship", ("<entry>", "statistics")),
-        ("home", "https://www.youtube.com/?hl=en", ("ytInitialData",)),
-    ]:
-        status, body = get(url, headers={"Cookie": ""} if name == "rss" or name == "rss_handle" or name == "oembed" else None)
-        classify(name, status, body, needles)
-        if name in ("oembed", "rss") and status == 200:
-            print("   snippet:", body[:300].replace("\n", " "))
 
-    # innertube player: ANDROID client
-    ctx_android = {
-        "context": {
-            "client": {
-                "clientName": "ANDROID", "clientVersion": "19.29.37", "androidSdkVersion": 30,
-                "hl": "en", "gl": "US",
-            }
-        },
+def innertube_player(label: str, client: dict, vid: str) -> None:
+    payload = {
+        "context": {"client": {**client, "hl": "en", "gl": "US"}},
         "videoId": vid,
         "contentCheckOk": True,
         "racyCheckOk": True,
     }
     status, body = get(
-        "https://www.youtube.com/youtubei/v1/player?key=AIzaSyA8eiZmM1FaDVjRy-df2KTyQ_vz_yYM39w&prettyPrint=false",
-        headers={"Content-Type": "application/json", "User-Agent": "com.google.android.youtube/19.29.37 (Linux; U; Android 11) gzip"},
-        data=json.dumps(ctx_android).encode(),
-    )
-    low = body.lower()
-    print(
-        "innertube_android:",
-        status,
-        "len", len(body),
-        "playability=" + (re.search(r'"status":"([A-Z_]+)"', body).group(1) if re.search(r'"status":"([A-Z_]+)"', body) else "-"),
-        "viewCount=" + ("yes" if '"viewCount"' in body else "no"),
-        "bot=" + ("yes" if any(m in low for m in BOT_MARKERS) else "no"),
-    )
-    # innertube next / browse: WEB client
-    ctx_web = {
-        "context": {
-            "client": {
-                "clientName": "WEB", "clientVersion": "2.20241202.01.00", "hl": "en", "gl": "US",
-            }
+        "https://www.youtube.com/youtubei/v1/player?prettyPrint=false",
+        headers={
+            "Content-Type": "application/json",
+            "User-Agent": client.get("userAgent") or UA,
+            "X-Youtube-Client-Name": str(client.get("clientNameId", "1")),
+            "X-Youtube-Client-Version": client["clientVersion"],
+            "Origin": "https://www.youtube.com",
         },
-        "browseId": "UCsBjURrPoezykLs9EqgamOA",
-        "params": "EgZ2aWRlb3PyBgQKAjoA",
-    }
-    status, body = get(
-        "https://www.youtube.com/youtubei/v1/browse?key=AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8&prettyPrint=false",
-        headers={"Content-Type": "application/json"},
-        data=json.dumps(ctx_web).encode(),
+        data=json.dumps(payload).encode(),
     )
-    low = body.lower()
+    try:
+        data = json.loads(body)
+    except Exception:
+        print(f"player[{label}]: http={status} len={len(body)} (non-json) {body[:120]!r}")
+        return
+    ps = data.get("playabilityStatus", {}) or {}
+    vd = data.get("videoDetails", {}) or {}
+    mf = ((data.get("microformat") or {}).get("playerMicroformatRenderer") or {})
     print(
-        "innertube_browse_web:",
-        status,
-        "len", len(body),
-        "richItemRenderer=" + ("yes" if "richItemRenderer" in body else "no"),
-        "ViewCount=" + ("yes" if "viewCountText" in body else "no"),
-        "bot=" + ("yes" if any(m in low for m in BOT_MARKERS) else "no"),
+        f"player[{label}]: http={status} len={len(body)} status={ps.get('status')} reason={ps.get('reason') or '-'} "
+        f"details={'yes' if vd else 'no'} mf={'yes' if mf else 'no'} views={vd.get('viewCount') or mf.get('viewCount') or '-'} "
+        f"publish={mf.get('publishDate') or '-'} keys={sorted(data.keys())}"
     )
+
+
+def main() -> None:
+    vid = "_ZUqEla8nko"
+    dump_watch(vid, "shorts sample")
+    dump_watch("dQw4w9WgXcQ", "long sample")
+
+    print("\n=== INNERTUBE PLAYER CLIENTS ===")
+    clients = {
+        "WEB": {"clientName": "WEB", "clientVersion": "2.20241202.01.00"},
+        "MWEB": {"clientName": "MWEB", "clientVersion": "2.20241202.01.00", "clientNameId": "2"},
+        "TVHTML5_EMBED": {
+            "clientName": "TVHTML5_SIMPLY_EMBEDDED_PLAYER",
+            "clientVersion": "2.0",
+            "clientNameId": "85",
+            "userAgent": "Mozilla/5.0 (PlayStation; PlayStation 4/12.00) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
+        },
+        "ANDROID_VR": {
+            "clientName": "ANDROID_VR",
+            "clientVersion": "1.60.19",
+            "clientNameId": "28",
+            "androidSdkVersion": 32,
+            "osName": "Android",
+            "osVersion": "12L",
+            "userAgent": "com.google.android.apps.youtube.vr.oculus/1.60.19 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip",
+        },
+        "IOS": {
+            "clientName": "IOS",
+            "clientVersion": "19.45.4",
+            "clientNameId": "5",
+            "deviceMake": "Apple",
+            "deviceModel": "iPhone16,2",
+            "osName": "iPhone",
+            "osVersion": "18.1.0.22B83",
+            "userAgent": "com.google.ios.youtube/19.45.4 (iPhone16,2; U; CPU iOS 18_1_0 like Mac OS X;)",
+        },
+    }
+    for label, client in clients.items():
+        innertube_player(label, client, vid)
+        innertube_player(label, client, "dQw4w9WgXcQ")
 
 
 if __name__ == "__main__":
