@@ -32,7 +32,9 @@ python -m obsidian analyze "@MrBeast"
 python -m obsidian analyze "https://www.youtube.com/shorts/_ZUqEla8nko" --json
 ```
 
-Other commands: `list`, `show <id>`, `report <id>`, `export <id> --out file.json`, `build-site`, `doctor`.
+Other commands: `list`, `show <id>`, `report <id>`, `export <id> --out file.json`, `build-site`, `doctor`. On Windows you can also use `obsidian.cmd` instead of `python -m obsidian`.
+
+Tests (stdlib `unittest`, no network): `python -m unittest discover -s tests`
 
 ## How a scan works
 
@@ -75,6 +77,10 @@ An always-on server is also supported (`Dockerfile` and `render.yaml` included):
 - Public metrics only: watch time, retention, impressions, CTR and subscriber attribution need the channel owner's YouTube Analytics OAuth.
 - Scores are transparent heuristics for decision support, not a guarantee of views or revenue.
 
+## Agent skill
+
+`skill/SKILL.md` packages this workflow (verdict interpretation, guardrails, cloud-scan steps) so an AI agent can run and explain OBSIDIAN scans consistently.
+
 ## Project layout
 
 ```
@@ -93,4 +99,6 @@ obsidian/            Python package
 scripts/cloud_scan.py  GitHub Actions scan runner
 docs/                  generated public mirror (committed, served by GitHub Pages)
 .github/workflows/     Cloud scan workflow
+skill/SKILL.md         agent skill (guardrails + workflow)
+tests/                 stdlib unittest suite
 ```

@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import sqlite3
 import uuid
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 from . import config
 from .util import now_iso
@@ -56,15 +57,32 @@ class Store:
         conn.row_factory = sqlite3.Row
         return conn
 
+    @contextlib.contextmanager
+    def _db(self) -> Iterator[sqlite3.Connection]:
+        """Commit on success, roll back on error and always close the handle.
+
+        Closing matters on Windows: an open sqlite handle keeps the database
+        file locked after the call returns.
+        """
+        conn = self._connect()
+        try:
+            yield conn
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
     def _init(self) -> None:
-        with self._connect() as conn:
+        with self._db() as conn:
             conn.executescript(SCHEMA)
 
     # ---- analyses ----------------------------------------------------------------------
 
     def save_analysis(self, analysis: dict[str, Any]) -> str:
         v = analysis.get("verdict", {})
-        with self._connect() as conn:
+        with self._db() as conn:
             conn.execute(
                 """
                 INSERT OR REPLACE INTO analyses
@@ -90,7 +108,7 @@ class Store:
         return analysis["id"]
 
     def list_analyses(self, limit: int = 100) -> list[dict[str, Any]]:
-        with self._connect() as conn:
+        with self._db() as conn:
             rows = conn.execute(
                 """
                 SELECT id, created_at, input_query, input_type, channel_title, focal_title, verdict,
@@ -107,7 +125,7 @@ class Store:
         return out
 
     def get_analysis(self, analysis_id: str) -> dict[str, Any] | None:
-        with self._connect() as conn:
+        with self._db() as conn:
             row = conn.execute("SELECT payload FROM analyses WHERE id = ?", (analysis_id,)).fetchone()
         if not row:
             return None
@@ -117,12 +135,12 @@ class Store:
             return None
 
     def delete_analysis(self, analysis_id: str) -> bool:
-        with self._connect() as conn:
+        with self._db() as conn:
             cur = conn.execute("DELETE FROM analyses WHERE id = ?", (analysis_id,))
             return cur.rowcount > 0
 
     def stats(self) -> dict[str, Any]:
-        with self._connect() as conn:
+        with self._db() as conn:
             rows = conn.execute(
                 "SELECT verdict, COUNT(*) AS n, AVG(demand_score) AS d, AVG(opportunity_score) AS o, AVG(confidence_score) AS c FROM analyses GROUP BY verdict"
             ).fetchall()
@@ -139,7 +157,7 @@ class Store:
     def create_job(self, query: str, competitor_limit: int = 20) -> dict[str, Any]:
         job_id = "job_" + uuid.uuid4().hex[:10]
         ts = now_iso()
-        with self._connect() as conn:
+        with self._db() as conn:
             conn.execute(
                 "INSERT INTO jobs (id, created_at, updated_at, status, stage, progress, query, competitor_limit) VALUES (?, ?, ?, 'queued', 'Queued', 0, ?, ?)",
                 (job_id, ts, ts, query, competitor_limit),
@@ -158,21 +176,21 @@ class Store:
         sets.append("updated_at = ?")
         vals.append(now_iso())
         vals.append(job_id)
-        with self._connect() as conn:
+        with self._db() as conn:
             conn.execute(f"UPDATE jobs SET {', '.join(sets)} WHERE id = ?", vals)
 
     def get_job(self, job_id: str) -> dict[str, Any] | None:
-        with self._connect() as conn:
+        with self._db() as conn:
             row = conn.execute("SELECT * FROM jobs WHERE id = ?", (job_id,)).fetchone()
         return dict(row) if row else None
 
     def list_jobs(self, limit: int = 15) -> list[dict[str, Any]]:
-        with self._connect() as conn:
+        with self._db() as conn:
             rows = conn.execute("SELECT * FROM jobs ORDER BY created_at DESC, rowid DESC LIMIT ?", (limit,)).fetchall()
         return [dict(r) for r in rows]
 
     def fail_stale_jobs(self) -> int:
-        with self._connect() as conn:
+        with self._db() as conn:
             cur = conn.execute(
                 "UPDATE jobs SET status = 'error', stage = 'Interrupted', updated_at = ?, error = 'Server restarted before this job finished.' WHERE status IN ('queued', 'running')",
                 (now_iso(),),
